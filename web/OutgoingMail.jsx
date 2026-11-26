@@ -1,5 +1,6 @@
 import FieldWizardForm from "./FieldWizardForm.jsx";
 import React,{useCallback,useEffect,useMemo,useState} from "react";
+import NavigateToAddress from "./NavigateToAddress.jsx";
 import "./OutgoingMail.css";
 const empty={sent_on:new Date().toISOString().slice(0,10),recipient:"",address:"",subject:"",reference:"",method:"Pošta",tracking_number:"",notes:"",building_id:""};
 const dateCZ=value=>value?new Date(value+"T12:00:00").toLocaleDateString("cs-CZ"):"—";
@@ -18,7 +19,7 @@ export default function OutgoingMail({supabase,buildings=[],userId,isAdmin=false
  <FieldWizardForm className="om-panel" onSubmit={save} steps={["Údaje zásilky","Kontrola a zápis"]}><h2>{editing?"Upravit záznam":"Nová odchozí zásilka"}</h2><div className="om-fields">
  <label>Datum odeslání<input type="date" required value={form.sent_on} onChange={e=>change("sent_on",e.target.value)}/></label>
  <label>Příjemce<input required maxLength={250} value={form.recipient} onChange={e=>change("recipient",e.target.value)}/></label>
- <label>Adresa příjemce<input maxLength={500} value={form.address} onChange={e=>change("address",e.target.value)}/></label>
+ <label>Adresa příjemce<input maxLength={500} value={form.address} onChange={e=>change("address",e.target.value)}/></label>{form.address?.trim()&&<div className="address-field-action"><NavigateToAddress address={form.address}/></div>}
  <label>Věc / předmět<input required maxLength={500} value={form.subject} onChange={e=>change("subject",e.target.value)}/></label>
  <label>Naše značka / č. j.<input maxLength={100} value={form.reference} onChange={e=>change("reference",e.target.value)}/></label>
  <label>Způsob odeslání<select value={form.method} onChange={e=>change("method",e.target.value)}>{["Pošta","Doporučeně","Datová schránka","E-mail","Osobní předání","Jiné"].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -27,5 +28,5 @@ export default function OutgoingMail({supabase,buildings=[],userId,isAdmin=false
  <label className="om-wide">Poznámka<textarea rows={2} maxLength={2000} value={form.notes} onChange={e=>change("notes",e.target.value)}/></label></div>
  <div className="om-actions"><button className="primary" type="submit" disabled={saving}>{saving?"Ukládám…":editing?"Uložit změny":"Zapsat odchozí poštu"}</button>{editing&&<button type="button" className="secondarybutton" onClick={reset}>Zrušit úpravu</button>}</div></FieldWizardForm>
  <section className="om-panel"><div className="om-listhead"><h2>Evidence zásilek ({filtered.length})</h2><div><input aria-label="Hledat v odchozí poště" placeholder="Hledat příjemce, věc, značku…" value={query} onChange={e=>setQuery(e.target.value)}/><button className="secondarybutton" type="button" onClick={load}>Obnovit</button></div></div>{error&&<p className="error" role="alert">{error}</p>}
- {loading?<p>Načítání…</p>:filtered.length===0?<p>Žádné záznamy.</p>:<div className="om-tablewrap"><table><thead><tr><th>Datum</th><th>Č. záznamu</th><th>Příjemce</th><th>Věc</th><th>Způsob</th><th>Podací číslo</th><th>Objekt</th><th>Akce</th></tr></thead><tbody>{filtered.map(r=><tr key={r.id}><td>{dateCZ(r.sent_on)}</td><td>{r.record_number||"—"}</td><td><strong>{r.recipient}</strong><small>{r.address}</small></td><td>{r.subject}<small>{r.reference}</small></td><td>{r.method}</td><td>{r.tracking_number||"—"}</td><td>{r.building_id?buildingLabel(r.building_id):"—"}</td><td><div className="om-rowactions">{(isAdmin||r.created_by===userId)&&<><button type="button" onClick={()=>edit(r)}>Upravit</button><button type="button" onClick={()=>remove(r)}>Smazat</button></>}</div></td></tr>)}</tbody></table></div>}</section></div>;
+ {loading?<p>Načítání…</p>:filtered.length===0?<p>Žádné záznamy.</p>:<div className="om-tablewrap"><table><thead><tr><th>Datum</th><th>Č. záznamu</th><th>Příjemce</th><th>Věc</th><th>Způsob</th><th>Podací číslo</th><th>Objekt</th><th>Akce</th></tr></thead><tbody>{filtered.map(r=><tr key={r.id}><td>{dateCZ(r.sent_on)}</td><td>{r.record_number||"—"}</td><td><strong>{r.recipient}</strong><small>{r.address}</small><NavigateToAddress address={r.address}/></td><td>{r.subject}<small>{r.reference}</small></td><td>{r.method}</td><td>{r.tracking_number||"—"}</td><td>{r.building_id?buildingLabel(r.building_id):"—"}</td><td><div className="om-rowactions">{(isAdmin||r.created_by===userId)&&<><button type="button" onClick={()=>edit(r)}>Upravit</button><button type="button" onClick={()=>remove(r)}>Smazat</button></>}</div></td></tr>)}</tbody></table></div>}</section></div>;
 }

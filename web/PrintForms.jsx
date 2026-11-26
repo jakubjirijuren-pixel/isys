@@ -1,4 +1,5 @@
 import React,{useEffect,useMemo,useState} from "react";
+import NavigateToAddress from "./NavigateToAddress.jsx";
 import html2pdf from "html2pdf.js";
 import {SBD_LOGO} from "./SbdProtocolLogo.js";
 import {stampImage} from "./SbdProtocolStamp.js";
@@ -199,7 +200,7 @@ export default function PrintForms({buildings=[],currentAccountName="",reportSig
    <div className="pf-two"><label>Místo předání<input value={keyHandover.handoverPlace} onChange={e=>setKeyHandoverField("handoverPlace",e.target.value)}/></label><label>Datum předání<input type="date" value={keyHandover.handoverDate} onChange={e=>setKeyHandoverField("handoverDate",e.target.value)}/></label></div>
    <label>Poznámka (nepovinné)<textarea rows={3} value={keyHandover.note} onChange={e=>setKeyHandoverField("note",e.target.value)}/></label></div>}
    {template!=="key_handover"&&<>
-   <div className="pf-two"><label>Příjemce<input value={fields.recipient} onChange={e=>set("recipient",e.target.value)} placeholder="Jméno / SVJ / společnost"/></label><label>Adresa příjemce<textarea rows={2} value={fields.recipientAddress} onChange={e=>set("recipientAddress",e.target.value)} placeholder="Ulice, číslo, PSČ, město"/></label></div>
+   <div className="pf-two"><label>Příjemce<input value={fields.recipient} onChange={e=>set("recipient",e.target.value)} placeholder="Jméno / SVJ / společnost"/></label><label>Adresa příjemce<textarea rows={2} value={fields.recipientAddress} onChange={e=>set("recipientAddress",e.target.value)} placeholder="Ulice, číslo, PSČ, město"/></label><NavigateToAddress address={fields.recipientAddress}/></div>
    <label>Číslo bytu (nepovinné)<input value={fields.apartmentNumber} onChange={e=>{set("apartmentNumber",e.target.value);setGlazingField("byt",e.target.value)}} placeholder="Např. 12" maxLength={30}/></label>
    <div className="pf-two"><label>Místo vystavení<input value={fields.city} onChange={e=>set("city",e.target.value)}/></label><label>Datum<input type="date" value={fields.date} onChange={e=>set("date",e.target.value)}/></label></div>
    <label>Váš dopis zn.<input value={fields.incomingReference} onChange={e=>set("incomingReference",e.target.value)}/></label>

@@ -205,3 +205,166 @@
     min-height: 44px;
   }
 }
+
+@media screen {
+  .layout .foxa-app-header .userbar {
+    gap: 8px;
+  }
+
+  .layout .foxa-app-header :is(.header-support, .notification-bell, .avatarbutton, .header-logout) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--fx-border);
+    border-radius: 11px;
+    background: var(--fx-surface);
+    color: var(--fx-text);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .layout .foxa-app-header .avatarbutton,
+  .layout .foxa-app-header :is(.header-support, .notification-bell, .header-logout):hover,
+  .layout .foxa-app-header [aria-expanded="true"]:is(.notification-bell, .avatarbutton) {
+    background: var(--fx-accent-tint);
+    color: var(--fx-accent-tint-text);
+    border-color: var(--isys-control-hover);
+  }
+
+  .foxa-app-header .userbar svg,
+  .navigate-address svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) .inspectionactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) .inspection-autosave-status {
+    flex-basis: 100%;
+    text-align: right;
+  }
+
+  .layout .body .buildingcard {
+    cursor: default;
+    padding: clamp(14px, 2vw, 20px);
+    gap: 9px;
+    overflow-wrap: anywhere;
+    background: var(--fx-surface);
+    color: var(--fx-text);
+  }
+
+  .layout .body .buildingcard > .buildingaddress {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--fx-muted);
+  }
+
+  .building-card-actions, .building-detail-address {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .building-card-actions {
+    align-self: stretch;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .building-detail-address {
+    margin-top: 10px;
+  }
+
+  .layout .body .buildingtable tbody tr {
+    cursor: default;
+  }
+
+  .layout .body .building-name-button {
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fx-accent-link);
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .layout .body .navigate-address {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 11px;
+    border: 1px solid var(--isys-control-border);
+    border-radius: 10px;
+    background: var(--fx-accent-tint);
+    color: var(--fx-accent-tint-text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .layout .body .navigate-address:hover {
+    border-color: var(--isys-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .address-field-action {
+    align-self: end;
+  }
+
+  .om-tablewrap .navigate-address,
+  .foxa-orders-list .navigate-address {
+    margin-block: 6px;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .layout .body :is(.inspectionheading, .technicalhead) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) .inspectionactions {
+    justify-content: flex-start;
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) .inspectionactions > button {
+    flex: 1 1 120px;
+  }
+
+  .layout .body :is(.inspectionheading, .technicalhead) .inspection-autosave-status {
+    text-align: left;
+  }
+}
+
+@media screen and (max-width: 650px) {
+  .layout .foxa-app-header :is(.header-support, .header-logout) > span {
+    display: none;
+  }
+}
