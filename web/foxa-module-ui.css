@@ -1,0 +1,207 @@
+/* Shared module surfaces and controls. Print previews keep their paper styles. */
+@media screen {
+  .layout .foxa-app-header {
+    height: auto;
+    min-height: 74px;
+    gap: 12px;
+  }
+
+  .layout > aside:is(.mobile-nav-open) .side-navigation {
+    background: inherit;
+  }
+
+  .layout .body > *,
+  .layout .body :is(.foxa-orders-form, .foxa-orders-list, .om-fields) > * {
+    min-width: 0;
+  }
+
+  .layout .body :is(.foxa-orders > header, .foxa-management-heading, .foxa-vote-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: clamp(16px, 2.4vw, 24px);
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius-lg);
+    background: var(--fx-surface);
+    color: var(--fx-text);
+    box-shadow: var(--fx-shadow);
+  }
+
+  .layout .body :is(.foxa-orders > header, .foxa-management-heading, .foxa-vote-head) h1 {
+    margin: 0;
+    font-size: clamp(24px, 2.1vw, 32px);
+    line-height: 1.2;
+  }
+
+  .layout .body .foxa-orders > header {
+    display: block;
+  }
+
+  .layout .body .foxa-orders > header p {
+    margin: 6px 0 0;
+    color: var(--fx-muted);
+    line-height: 1.5;
+  }
+
+  .layout .body :is(.foxa-orders, .foxa-management, .foxa-vote) {
+    padding: 0;
+    color: var(--fx-text);
+  }
+
+  .layout .body :is(.foxa-orders-form, .foxa-orders-list article, .om-panel,
+                   .foxa-management-stats > div, .foxa-management-table-card,
+                   .foxa-phonebook, .foxa-downloads-panel, .module-availability,
+                   .foxa-praha8-items > article) {
+    border: 1px solid var(--fx-border);
+    border-radius: var(--fx-radius);
+    background: var(--fx-surface);
+    color: var(--fx-text);
+    box-shadow: var(--fx-shadow);
+  }
+
+  .foxa-praha8-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 16px;
+  }
+
+  .foxa-praha8-board {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+
+  .foxa-praha8-tv {
+    max-width: none;
+    padding: clamp(12px, 2vw, 28px);
+  }
+
+  .foxa-praha8-tv .foxa-praha8-items {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  }
+
+  .foxa-praha8-items > article {
+    padding: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .layout .body :is(.foxa-orders-form, .om-fields) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .layout .body .foxa-orders-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  }
+
+  .layout .body .foxa-orders-list article {
+    overflow-wrap: anywhere;
+  }
+
+  .layout .body :is(.foxa-orders-heading, .foxa-orders-list article > div, .om-listhead > div) {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .layout .body .foxa-orders :is(.foxa-orders-form, .foxa-orders-list, .foxa-orders-heading) button,
+  .layout .body a.foxa-downloads-action {
+    min-height: 44px;
+    background: var(--isys-accent-strong);
+    color: var(--fx-accent-contrast);
+  }
+
+  .layout .body .foxa-orders button:not(:disabled):hover,
+  .layout .body a.foxa-downloads-action:hover {
+    background: color-mix(in srgb, var(--isys-accent-strong) 90%, #000);
+    color: var(--fx-accent-contrast);
+  }
+
+  .layout .body .foxa-orders-error {
+    padding: 12px;
+    border-radius: var(--fx-radius-control);
+    background: #fff0f0;
+    color: #a12c2c;
+  }
+
+  [data-theme="dark"] .layout .body .foxa-orders-error {
+    background: #42262b;
+    color: #ffb7bb;
+  }
+
+  .layout .body :is(.foxa-management, .foxa-vote, .foxa-live, .module-availability) {
+    --card: var(--fx-surface);
+    --text: var(--fx-text);
+    --muted: var(--fx-muted);
+    --border: var(--fx-border);
+    --line: var(--fx-border);
+    --surface: var(--fx-surface-soft);
+    --input-bg: var(--fx-field-bg);
+  }
+
+  .layout .body :is(.foxa-management-eyebrow, .foxa-management-avatar, .module-availability-eyebrow) {
+    color: var(--fx-accent-link);
+  }
+
+  .layout .body .foxa-management-search {
+    min-width: min(230px, 100%);
+    background: var(--fx-field-bg);
+  }
+
+  .layout .body .foxa-management-search input {
+    border: 0;
+    background: transparent;
+    padding-inline: 0;
+  }
+
+  .layout .body :is(.foxa-management-scroll, .om-tablewrap, .foxa-vote-scroll, .foxa-live-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .layout .body :is(.foxa-orders-form, .om-fields, .om-listhead) :is(input, select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    border-color: var(--isys-control-border);
+    background: var(--fx-field-bg);
+    color: var(--fx-field-text);
+  }
+
+  .layout .body :is(input[type="checkbox"], input[type="radio"]),
+  .layout .notification-preference input {
+    accent-color: var(--isys-accent-strong);
+  }
+
+  .layout :is(button, a, input, select, textarea, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--isys-control-focus);
+    outline-offset: 2px;
+  }
+
+  .layout .body .overlay {
+    z-index: 120;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  .layout .foxa-app-header {
+    min-height: 60px;
+  }
+
+  .layout .body :is(.foxa-orders-form, .om-fields, .om-listhead, .foxa-management-search)
+    :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .layout .body .om-listhead > div {
+    flex-basis: min(100%, 280px);
+  }
+
+  .layout .body .om-listhead input {
+    flex: 1 1 180px;
+  }
+
+  .layout .body .om-rowactions button {
+    min-height: 44px;
+  }
+}

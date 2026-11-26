@@ -263,7 +263,7 @@
 @media screen and (max-width:650px){
   body.foxa-native-android .layout{padding-top:max(28px,env(safe-area-inset-top,0px));}
   body.foxa-native-android .layout .content>header{padding-top:8px!important;}
-  body.foxa-native-android .layout aside .mobile-nav-top{padding-top:8px!important;}
+  body.foxa-native-android .layout > aside .mobile-nav-top{padding-top:8px!important;}
   .foxa-terminal-home{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));}
   .foxa-terminal-home .terminal-head{min-height:0!important;padding:14px!important;gap:10px!important;border-radius:13px!important;}
   .foxa-terminal-home .terminal-building-symbol svg{width:28px!important;height:28px!important;}

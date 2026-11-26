@@ -8,7 +8,7 @@
  --fx-shadow:0 4px 18px rgba(14,45,66,.045);
  --fx-shadow-hover:0 12px 32px rgba(14,45,66,.09);
 }
-[data-theme="dark"]{
+:root[data-theme="dark"]{
  --fx-surface:#17293a;--fx-surface-soft:#1e3447;--fx-text:#e8f1f8;
  --fx-muted:#a8bbcb;--fx-border:#35536a;
  --fx-shadow:0 5px 20px rgba(0,0,0,.13);

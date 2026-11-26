@@ -3,16 +3,16 @@
 @media(max-width:800px){
  .layout{width:100%;min-width:0;max-width:100%;overflow-x:clip}
  .layout .content{width:100%;min-width:0;max-width:100%}
- .layout aside{position:sticky!important;top:0!important;z-index:100!important}
- .layout aside .mobile-nav-top{min-height:60px;padding-inline:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
- .layout aside.mobile-nav-open .side-navigation{
+ .layout > aside{position:sticky!important;top:0!important;z-index:100!important}
+ .layout > aside .mobile-nav-top{min-height:60px;padding-inline:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .layout > aside.mobile-nav-open .side-navigation{
   position:absolute!important;top:100%;left:0;right:0;max-height:calc(100dvh - 60px);
   overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
  }
- .layout header{min-width:0;min-height:60px;padding:8px 12px;gap:8px;flex-wrap:wrap}
- .layout header .breadcrumb{min-width:0;max-width:100%;overflow:hidden}
- .layout header .userbar{margin-left:auto;min-width:0}
- .layout header :is(.avatarbutton,.logout){min-height:44px}
+ .layout .foxa-app-header{min-width:0;min-height:60px;padding:8px 12px;gap:8px;flex-wrap:wrap}
+ .layout .foxa-app-header .breadcrumb{min-width:0;max-width:100%;overflow:hidden}
+ .layout .foxa-app-header .userbar{margin-left:auto;min-width:0}
+ .layout .foxa-app-header :is(.avatarbutton,.logout){min-height:44px}
  .layout .body{min-width:0;max-width:100%;padding:16px 14px calc(28px + env(safe-area-inset-bottom))!important}
  .layout .body :is(.hero,.dashboardwidgetheading,.pageheading,.technicalhead,.inspectionheading,.tasksheader){
   height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
@@ -58,9 +58,9 @@
  .layout .body :is(.pageactions,.inspectionactions,.technicalbuttons,.tasksactions,.attendance-actions)>button{min-height:44px}
 }
 @media(max-width:560px){
- .layout header{padding:8px 10px}
- .layout header .breadcrumb .breadcrumblink{max-width:90px}
- .layout header .breadcrumb strong[aria-current="page"]{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+ .layout .foxa-app-header{padding:8px 10px}
+ .layout .foxa-app-header .breadcrumb .breadcrumblink{max-width:90px}
+ .layout .foxa-app-header .breadcrumb strong[aria-current="page"]{max-width:110px;overflow:hidden;text-overflow:ellipsis}
  .layout .body{padding:12px 10px calc(26px + env(safe-area-inset-bottom))!important}
  .layout .body .dashboardtiles{grid-template-columns:minmax(0,1fr)}
  .layout .body .dashboardtiles>article{padding:16px!important}
@@ -79,8 +79,8 @@
 @media(max-width:360px){
  .layout .body{padding-inline:8px!important}
  .layout .body .dashboardtiles>article{padding:12px!important}
- .layout header .breadcrumb .breadcrumblink{max-width:65px}
- .layout header .userbar{gap:4px}
+ .layout .foxa-app-header .breadcrumb .breadcrumblink{max-width:65px}
+ .layout .foxa-app-header .userbar{gap:4px}
 }
 @media print{
  .layout{overflow:visible!important}
@@ -88,14 +88,14 @@
 }
 
 /* Compact network indicator next to the mobile terminal header actions */
-.foxa-header-network{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;border:1px solid transparent}.foxa-header-network-dot{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}.foxa-header-network.is-online{color:#19734a;background:#e0f5e9;border-color:#a7ddbf}.foxa-header-network.is-offline{color:#a72d30;background:#ffe5e5;border-color:#f3aaaa}[data-theme="dark"] .foxa-header-network.is-online{color:#a7f2c6;background:#174532;border-color:#2d7853}[data-theme="dark"] .foxa-header-network.is-offline{color:#ffb9b9;background:#58262a;border-color:#99424b}@media(max-width:650px){.layout header .userbar .foxa-header-network{padding:5px 8px;font-size:10px;gap:5px}.layout header .userbar{gap:6px}}
+.foxa-header-network{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;border:1px solid transparent}.foxa-header-network-dot{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}.foxa-header-network.is-online{color:#19734a;background:#e0f5e9;border-color:#a7ddbf}.foxa-header-network.is-offline{color:#a72d30;background:#ffe5e5;border-color:#f3aaaa}[data-theme="dark"] .foxa-header-network.is-online{color:#a7f2c6;background:#174532;border-color:#2d7853}[data-theme="dark"] .foxa-header-network.is-offline{color:#ffb9b9;background:#58262a;border-color:#99424b}@media(max-width:650px){.layout .foxa-app-header .userbar .foxa-header-network{padding:5px 8px;font-size:10px;gap:5px}.layout .foxa-app-header .userbar{gap:6px}}
 
 /* Native Android: StatusBar overlaysWebView=false reserves system inset natively.
    Do not add a second 28px top offset or shift module headers under system icons. */
 @media(max-width:800px){
  body.foxa-native-android .layout{padding-top:0!important;}
- body.foxa-native-android .layout aside{top:0!important;}
- body.foxa-native-android .layout aside .mobile-nav-top{padding-top:8px!important;min-height:60px!important;}
+ body.foxa-native-android .layout > aside{top:0!important;}
+ body.foxa-native-android .layout > aside .mobile-nav-top{padding-top:8px!important;min-height:60px!important;}
  body.foxa-native-android .layout .content>header{padding-top:8px!important;}
  body.foxa-native-android .layout .topbar{padding-top:8px!important;}
  body.foxa-native-android .layout .body{scroll-padding-top:64px;}
@@ -113,7 +113,7 @@
   box-sizing:border-box!important;
   min-height:100dvh;
  }
- body.foxa-native-android .layout aside{
+ body.foxa-native-android .layout > aside{
   top:var(--foxa-android-status-clearance)!important;
   max-height:calc(100dvh - var(--foxa-android-status-clearance))!important;
  }
@@ -140,15 +140,15 @@ html.foxa-native-android body::before{
  html.foxa-native-android body .layout{
   padding-top:var(--foxa-statusbar-spacer)!important;
  }
- html.foxa-native-android body .layout aside{
+ html.foxa-native-android body .layout > aside{
   top:var(--foxa-statusbar-spacer)!important;
  }
 }
 
 /* Shared desktop visual identity on phones; only layout adapts. */
 @media screen and (max-width:800px){
- .layout aside .mobile-nav-top .brandlogo{width:36px;height:36px;object-fit:contain;flex:none}
- .layout aside .mobile-nav-title{display:flex;align-items:center;gap:10px}
+ .layout > aside .mobile-nav-top .brandlogo{width:36px;height:36px;object-fit:contain;flex:none}
+ .layout > aside .mobile-nav-title{display:flex;align-items:center;gap:10px}
  .layout .body .dashboardtiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
  .layout .body .dashboardtiles>article{min-width:0}
  .layout .content>header .userbar{flex-wrap:wrap;max-width:100%}

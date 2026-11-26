@@ -15,43 +15,43 @@
 :root[data-theme="dark"] .attendance-header-error{color:#ffb7bb}
 /* A single low-height status/action strip rather than stacked oversized boxes. */
 @media(max-width:800px){
- .layout header .userbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;width:100%;min-width:0;max-width:100%;gap:8px}
- .layout header .userbar .attendance-header{
+ .layout .foxa-app-header .userbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;width:100%;min-width:0;max-width:100%;gap:8px}
+ .layout .foxa-app-header .userbar .attendance-header{
   order:10;flex:0 0 100%;display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));
   align-items:stretch;gap:7px;width:100%;min-width:0;max-width:100%;
   padding:7px;border:1px solid var(--fx-border,#35536a);
   border-radius:16px;background:var(--fx-surface,#17293a);box-sizing:border-box;
  }
- .layout header .userbar .attendance-header-time{
+ .layout .foxa-app-header .userbar .attendance-header-time{
   grid-column:auto;min-width:0;min-height:57px;width:100%;padding:7px 8px;
   border:0;border-radius:10px;background:var(--fx-surface-soft,#1e3447);
   justify-content:flex-start;gap:7px;box-sizing:border-box;
  }
- .layout header .userbar .attendance-header-clock{font-size:20px;display:inline-flex}
- .layout header .userbar .attendance-header-time strong{font-size:clamp(13px,3.8vw,17px);white-space:nowrap}
- .layout header .userbar .attendance-header-time small{font-size:10px;max-width:100%;white-space:normal;line-height:1.2}
- .layout header .userbar .attendance-header-action{
+ .layout .foxa-app-header .userbar .attendance-header-clock{font-size:20px;display:inline-flex}
+ .layout .foxa-app-header .userbar .attendance-header-time strong{font-size:clamp(13px,3.8vw,17px);white-space:nowrap}
+ .layout .foxa-app-header .userbar .attendance-header-time small{font-size:10px;max-width:100%;white-space:normal;line-height:1.2}
+ .layout .foxa-app-header .userbar .attendance-header-action{
   grid-column:auto;min-width:0;width:100%;min-height:57px;padding:6px 3px;
   border:1px solid var(--fx-border,#35536a);border-radius:10px;
   background:var(--fx-surface-soft,#1e3447);color:var(--fx-text,#e8f1f8);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   font-size:11px;line-height:1.1;white-space:normal;text-align:center;
  }
- .layout header .userbar .attendance-header-action:nth-child(2):last-of-type{grid-column:2/-1}
- .layout header .userbar .attendance-action-emoji{display:block;font-size:23px;line-height:1.1;font-weight:400}
- .layout header .userbar .attendance-action-label{display:block;max-width:100%;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
- .layout header .userbar .attendance-header-action[data-action="out"]{border-color:color-mix(in srgb,var(--fx-border,#35536a) 80%,#e1a2a2)}
- .layout header .userbar .attendance-header-action[data-action="in"]{border-color:var(--isys-accent,#2b91be)}
- .layout header .userbar .attendance-header-error{grid-column:1/-1;max-width:100%;margin:0;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,#b63c43 10%,transparent)}
+ .layout .foxa-app-header .userbar .attendance-header-action:nth-child(2):last-of-type{grid-column:2/-1}
+ .layout .foxa-app-header .userbar .attendance-action-emoji{display:block;font-size:23px;line-height:1.1;font-weight:400}
+ .layout .foxa-app-header .userbar .attendance-action-label{display:block;max-width:100%;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+ .layout .foxa-app-header .userbar .attendance-header-action[data-action="out"]{border-color:color-mix(in srgb,var(--fx-border,#35536a) 80%,#e1a2a2)}
+ .layout .foxa-app-header .userbar .attendance-header-action[data-action="in"]{border-color:var(--isys-accent,#2b91be)}
+ .layout .foxa-app-header .userbar .attendance-header-error{grid-column:1/-1;max-width:100%;margin:0;padding:6px 9px;border-radius:8px;background:color-mix(in srgb,#b63c43 10%,transparent)}
 }
 @media(max-width:390px){
- .layout header .userbar .attendance-header{grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:5px;padding:5px}
- .layout header .userbar .attendance-header-time{padding:5px;gap:5px}
- .layout header .userbar .attendance-header-clock{font-size:18px}
- .layout header .userbar .attendance-header-time strong{font-size:13px}
- .layout header .userbar .attendance-header-time small{font-size:9px}
- .layout header .userbar .attendance-header-action{padding:5px 2px}
- .layout header .userbar .attendance-action-emoji{font-size:21px}
+ .layout .foxa-app-header .userbar .attendance-header{grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));gap:5px;padding:5px}
+ .layout .foxa-app-header .userbar .attendance-header-time{padding:5px;gap:5px}
+ .layout .foxa-app-header .userbar .attendance-header-clock{font-size:18px}
+ .layout .foxa-app-header .userbar .attendance-header-time strong{font-size:13px}
+ .layout .foxa-app-header .userbar .attendance-header-time small{font-size:9px}
+ .layout .foxa-app-header .userbar .attendance-header-action{padding:5px 2px}
+ .layout .foxa-app-header .userbar .attendance-action-emoji{font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.attendance-header-action{transition:none}}
 
