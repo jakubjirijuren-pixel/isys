@@ -325,7 +325,7 @@
  background:#234b5b!important;color:#8de4d2!important;
  border-color:#345e68!important;box-shadow:none!important;font-weight:750;
 }
-.layout .content>header{height:74px;background:#fff!important;border-bottom:1px solid #e8edf4;box-shadow:none!important}
+.layout .content>header{background:#fff!important;border-bottom:1px solid #e8edf4;box-shadow:none!important}
 .layout .body{max-width:1600px;margin-inline:auto;padding:clamp(18px,2.4vw,34px);background:transparent!important}
 .layout .body :is(h1,h2,h3){letter-spacing:-.025em}
 .layout .body>h1,.layout .body .pageheading h1{font-size:clamp(24px,2vw,30px);font-weight:780}

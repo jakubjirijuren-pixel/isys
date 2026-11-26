@@ -364,6 +364,18 @@
 }
 
 @media screen and (max-width: 650px) {
+  .layout .foxa-app-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+    padding-block: 8px 12px;
+  }
+
+  .layout .foxa-app-header .userbar {
+    justify-content: flex-end;
+    margin-inline: 0;
+  }
+
   .layout .foxa-app-header :is(.header-support, .header-logout) > span {
     display: none;
   }
