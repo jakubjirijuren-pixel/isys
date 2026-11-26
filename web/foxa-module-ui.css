@@ -368,3 +368,82 @@
     display: none;
   }
 }
+
+/* Keep the emergency contact prominent in cards, tables and building details. */
+.layout .body .bytoservis-badge {
+  --emergency-bg: #fff2d6;
+  --emergency-ink: #653200;
+  --emergency-border: #ce7900;
+  --emergency-phone-bg: #874000;
+  --emergency-phone-ink: #fff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--emergency-border);
+  border-inline-start-width: 4px;
+  border-radius: 11px;
+  background: var(--emergency-bg);
+  color: var(--emergency-ink);
+  text-align: left;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .layout .body .bytoservis-badge {
+  --emergency-bg: #39270f;
+  --emergency-ink: #ffdda3;
+  --emergency-border: #f2ae42;
+  --emergency-phone-bg: #ffd07a;
+  --emergency-phone-ink: #382000;
+}
+
+.layout .body .bytoservis-badge-detail {
+  margin: 0 0 14px;
+}
+
+.bytoservis-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--emergency-border);
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+.bytoservis-label {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.layout .body .bytoservis-label strong {
+  color: inherit;
+  font-size: 15px;
+}
+
+.layout .body a.bytoservis-phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  background: var(--emergency-phone-bg);
+  color: var(--emergency-phone-ink);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.layout .body a.bytoservis-phone:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
