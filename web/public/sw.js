@@ -33,17 +33,18 @@ self.addEventListener("fetch",event=>{
  if(url.origin!==self.location.origin||!url.pathname.startsWith(PREFIX))return;
  if(req.mode==="navigate"){
   event.respondWith((async()=>{
-   const cached=(await caches.match(SHELL))||(await caches.match(SHELL_HTML));
+   const cache=await caches.open(CACHE);
+   const cached=await cache.match(SHELL)||await cache.match(SHELL_HTML);
    if(cached){
     // Navigation must be immediate offline; refresh in background when available.
     if(self.navigator.onLine!==false)event.waitUntil(fetch(req).then(async response=>{
-     if(response.ok){const cache=await caches.open(CACHE);await cache.put(SHELL,response.clone());}
+     if(response.ok)await cache.put(SHELL,response.clone());
     }).catch(()=>{}));
     return cached;
    }
    try{
     const response=await fetch(req);
-    if(response.ok){const cache=await caches.open(CACHE);await cache.put(SHELL,response.clone());}
+    if(response.ok)await cache.put(SHELL,response.clone());
     return response;
    }catch{
     return new Response("<!doctype html><html lang='cs'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>FOXA offline</title><body style='font:16px sans-serif;background:#0c2032;color:white;padding:25px'><h1>FOXA</h1><p>Offline verze zatím není připravena. Připojte se jednou k internetu a otevřete aplikaci.</p></body></html>",{headers:{"Content-Type":"text/html; charset=utf-8"}});
@@ -53,13 +54,14 @@ self.addEventListener("fetch",event=>{
  const isAsset=[".js",".css",".svg",".png",".jpg",".jpeg",".webp",".woff",".woff2",".ico",".webmanifest"].some(ext=>url.pathname.toLowerCase().endsWith(ext));
  if(!isAsset)return;
  event.respondWith((async()=>{
-  const cached=await caches.match(req,{ignoreSearch:true});
+  const cache=await caches.open(CACHE);
+  const cached=await cache.match(req,{ignoreSearch:true});
   if(cached)return cached;
   try{
    const response=await fetch(req);
-   if(response.ok){const cache=await caches.open(CACHE);await cache.put(req,response.clone());}
+   if(response.ok)await cache.put(req,response.clone());
    return response;
-  }catch{return Response.error();}
+  }catch{return (await caches.match(req,{ignoreSearch:true}))||Response.error();}
  })());
 });
 self.addEventListener("push",event=>{

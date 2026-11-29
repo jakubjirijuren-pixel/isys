@@ -1,3 +1,4 @@
+import {isFoxaChristmasSeason} from "./foxaBranding.js";
 import {useFoxaConnectivity} from "./foxaConnectivity.js";
 import {Capacitor} from "@capacitor/core";
 import {StatusBar,Style} from "@capacitor/status-bar";
@@ -110,15 +111,8 @@ function ReferentPicker({accounts,value=[],onChange}){
  </div>;
 }
 function FoxaNavigationLogo({className,alt}){
- const today=new Date();
- // Advent starts on the first Sunday on or after November 27.
- const adventStart=new Date(today.getFullYear(),10,27);
- adventStart.setDate(27+(7-adventStart.getDay())%7);
- const isChristmasSeason=today>=adventStart||
-  (today.getMonth()===0&&today.getDate()<=6);
- const logo=<img className={className} src="/isys/icon.svg?v=foxa-vector-20261103-v2" alt={alt}/>;
-
- if(!isChristmasSeason)return logo;
+ const logo=<img className={className} src={import.meta.env.BASE_URL+"icon.svg?v=foxa-vector-20261103-v2"} alt={alt}/>;
+ if(!isFoxaChristmasSeason())return logo;
 
  return <span style={{position:"relative",display:"inline-flex",flexShrink:0}}>
   {logo}
