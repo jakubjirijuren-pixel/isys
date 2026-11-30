@@ -4,6 +4,24 @@ import { jsPDF } from "jspdf";
 
 const choices = ["PRO", "PROTI", "ZDRŽEL SE"];
 
+function playScanBeep(context) {
+  if (context?.state !== "running") return;
+  const now = context.currentTime;
+  const tone = context.createOscillator();
+  const volume = context.createGain();
+  tone.frequency.value = 1050;
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(0.18, now + 0.01);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+  tone.connect(volume).connect(context.destination);
+  tone.onended = () => {
+    tone.disconnect();
+    volume.disconnect();
+  };
+  tone.start(now);
+  tone.stop(now + 0.14);
+}
+
 export default function LivePaperBallots({ meeting, motion, voters, submit, refresh }) {
   const [choice, setChoice] = useState("");
   const [code, setCode] = useState("");
@@ -13,6 +31,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
   const [printing, setPrinting] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const dialog = useRef(null);
+  const audio = useRef(null);
   const video = useRef(null);
   const input = useRef(null);
   const pending = useRef(false);
@@ -20,6 +39,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
 
   scan.current = async value => {
     if (!value.trim() || !choice || !motion || pending.current) return;
+    const scannerAudio = audio.current;
     pending.current = true;
     setBusy(true);
     try {
@@ -31,7 +51,14 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
       };
       setFeedback({ kind: result.status === "conflict" ? "error" : "notice", text: messages[result.status] });
       setCode("");
-      if (result.status === "recorded") await refresh();
+      if (result.status === "recorded") {
+        try {
+          playScanBeep(scannerAudio);
+        } catch (error) {
+          console.warn("FOXA scanner audio unavailable", error);
+        }
+        await refresh();
+      }
     } catch (error) {
       setFeedback({ kind: "error", text: error.message });
     } finally {
@@ -86,10 +113,29 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     return () => {
       stopped = true;
       scanner.close();
+      const context = audio.current;
+      audio.current = null;
+      if (context && context.state !== "closed") void context.close().catch(() => {});
       controls?.stop();
       preview.srcObject?.getTracks().forEach(track => track.stop());
     };
   }, [camera]);
+
+  function openScanner() {
+    // Safari and other mobile browsers require a user gesture to start audio.
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio) {
+      try {
+        audio.current = new Audio();
+        void audio.current.resume().catch(() => {});
+      } catch (error) {
+        console.warn("FOXA scanner audio unavailable", error);
+      }
+    }
+    setCameraReady(false);
+    setFeedback(null);
+    setCamera(true);
+  }
 
   async function printTickets() {
     setPrinting(true);
@@ -146,11 +192,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
             placeholder="Načti čtečkou nebo zadej ručně" />
         </label>
         <button disabled={!choice || busy || !code.trim() || camera}>Zapsat kód</button>
-        <button type="button" disabled={!choice || busy} onClick={() => {
-          setCameraReady(false);
-          setFeedback(null);
-          setCamera(true);
-        }}>
+        <button type="button" disabled={!choice || busy} onClick={openScanner}>
           Skenovat kamerou
         </button>
       </form>
