@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import QRCode from "qrcode";
-import { jsPDF } from "jspdf";
+import { normalizePaperBallotCode } from "./paperBallotCode.js";
 
 const choices = ["PRO", "PROTI", "ZDRŽEL SE"];
 
@@ -43,7 +42,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     pending.current = true;
     setBusy(true);
     try {
-      const result = await submit({ p_motion: motion.id, p_code: value, p_choice: choice });
+      const result = await submit({ p_motion: motion.id, p_code: normalizePaperBallotCode(value), p_choice: choice });
       const messages = {
         recorded: `Jednotka ${result.unit}: zapsáno ${result.choice}.`,
         duplicate: `Jednotka ${result.unit}: hlas ${result.choice} už je započítán.`,
@@ -140,26 +139,8 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
   async function printTickets() {
     setPrinting(true);
     try {
-      const pdf = new jsPDF();
-      const ascii = value => String(value || "").normalize("NFD").replace(/\p{Diacritic}/gu, "");
-      for (const [index, voter] of voters.entries()) {
-        const slot = index % 24;
-        if (index && slot === 0) pdf.addPage();
-        if (slot === 0) {
-          pdf.setFontSize(13);
-          pdf.text(ascii(`Hlasovaci listky | ${meeting.title} | ${meeting.meeting_date}`).slice(0, 100), 10, 13);
-        }
-        const x = 10 + (slot % 3) * 64;
-        const y = 19 + Math.floor(slot / 3) * 34;
-        pdf.rect(x, y, 62, 32);
-        const qr = await QRCode.toDataURL(`FOXA-PAPER:${voter.id}`, { width: 175, margin: 2 });
-        pdf.addImage(qr, "PNG", x + 1, y + 3, 26, 26);
-        pdf.setFontSize(9);
-        pdf.text(pdf.splitTextToSize(ascii(`Jednotka ${voter.unit}`), 33).slice(0, 2), x + 27, y + 9);
-        pdf.setFontSize(8);
-        pdf.text(pdf.splitTextToSize(ascii(voter.owner_name), 33).slice(0, 3), x + 27, y + 19);
-      }
-      pdf.save(`FOXA-listky-${meeting.meeting_date}.pdf`);
+      const { createPaperBallotSheets } = await import("./paperBallotSheets.js");
+      createPaperBallotSheets(meeting, voters).save(`FOXA-carove-kody-${meeting.meeting_date}.pdf`);
     } catch (error) {
       setFeedback({ kind: "error", text: error.message });
     } finally {
@@ -169,9 +150,9 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
 
   return <section className="foxa-live-panel">
     <h2>Papírové hlasovací lístky</h2>
-    <p className="foxa-live-hint">Použij kód shodný s číslem jednotky, přiřaď vlastní kód v prezenční listině nebo vytiskni QR lístky z FOXA. Pro každý hlasovaný bod použij novou sadu lístků.</p>
+    <p className="foxa-live-hint">Vytiskni archy A4 s čárovými kódy před schůzí. Kód jednotky platí pro všechny hlasované body této schůze. Při sčítání vyber aktuální bod a schránku. Stávající kódy můžeš dál přiřadit v prezenční listině.</p>
     <button type="button" disabled={printing || !voters.length} onClick={printTickets}>
-      {printing ? "Připravuji lístky…" : "Stáhnout QR lístky PDF"}
+      {printing ? "Připravuji lístky…" : "Stáhnout archy A4 s čárovými kódy"}
     </button>
     {motion ? <>
       <p><strong>Hlasovaný bod</strong> {motion.title}</p>
