@@ -129,6 +129,7 @@ export default function TechnicalInspections({buildings=[],userEmail="",currentA
    await Promise.all(Array.from(content.querySelectorAll("img")).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
    const filename="Technicka_kontrola_"+String(selected?.object_number||selected?.name||"objekt").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9_-]/g,"_")+"_"+(data.date||todayLocal())+".pdf";
    const blob=await html2pdf().set({margin:[12,0,8,0],filename,image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,backgroundColor:"#ffffff",scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".photo-figure",".sign"]}}).from(content).outputPdf("blob");
+   let savedPath;
    try{
     const {data:auth,error:authError}=await supabase.auth.getUser();
     if(authError||!auth?.user?.id)throw new Error("Nepřihlášený uživatel");
@@ -137,17 +138,26 @@ export default function TechnicalInspections({buildings=[],userEmail="",currentA
     if(uploadError)throw uploadError;
     const {error:dbError}=await supabase.from("temporary_reports").insert({user_id:auth.user.id,filename,object_label:String(selected?.object_number||selected?.name||""),storage_path:path});
     if(dbError){await supabase.storage.from("temporary-reports").remove([path]);throw dbError}
+    savedPath=path;
     await loadReports();
     setBackupStatus("Technická kontrola byla uložena do FOXA na 24 hodin. Lze ji stáhnout i na jiném zařízení přihlášeném ke stejnému účtu.");
    }catch(error){setBackupStatus("PDF bylo vytvořeno, ale uložení na 24 hodin selhalo: "+(error?.message||"neznámá chyba"))}
    const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
    setNotice("PDF technické kontroly bylo připraveno ke stažení.");
+   let emailStatus="E-mail se nepodařilo odeslat. PDF máš k dispozici ke stažení.";
+   if(savedPath){
+    try{
+     const {data:mail,error}=await supabase.functions.invoke("foxa-inspection-email",{body:{path:savedPath}});
+     if(!error&&mail?.sent)emailStatus="Výkaz PDF byl odeslán na e-mail přihlášeného účtu.";
+    }catch{}
+   }
+   setBackupStatus(prev=>[prev,emailStatus].filter(Boolean).join(" "));
    if(await discard()){setData(fresh());setNotice("PDF technické kontroly bylo vytvořeno. Koncept byl odstraněn ze Supabase a formulář je připraven pro novou kontrolu.");}
    else setBackupStatus(prev=>[prev,"PDF bylo vytvořeno, ale koncept se nepodařilo odstranit ze Supabase. Odstraň jej ručně tlačítkem Nová kontrola."].filter(Boolean).join(" "));
   }catch(error){setNotice("Vytvoření PDF selhalo: "+(error?.message||"neznámá chyba"))}
   finally{host?.remove();setPdfBusy(false)}
  };
- return <div className="technicalmodule"><header className="technicalhead"><div><h1>Technické kontroly objektů</h1><p>Zápis podle předlohy technické kontroly. Tiskopis se stylotypem SBD Praha 8.</p>{showInspectionSwitch&&<div className="inspection-role-switch" role="group" aria-label="Typ kontroly"><button type="button" className={inspectionKind==="technical"?"active":""} aria-pressed={inspectionKind==="technical"} onClick={()=>onInspectionKindChange("technical")}>Technické kontroly</button><button type="button" className={inspectionKind==="referent"?"active":""} aria-pressed={inspectionKind==="referent"} onClick={()=>onInspectionKindChange("referent")}>Kontroly referenta</button></div>}</div><div className="inspectionactions"><span className="inspection-autosave-status" role="status">{autoSaveStatus}</span><button type="button" className="secondarybutton" onClick={clear} disabled={pdfBusy}>Nová kontrola</button><button type="button" className="primary" onClick={makePdf} disabled={pdfBusy}>{pdfBusy?"Připravuji PDF…":"Generovat PDF"}</button></div></header><div className="technical-extra-actions"><button type="button" className="secondarybutton" onClick={save}>Uložit koncept</button><button type="button" className="secondarybutton" onClick={print}>Tisk</button></div>
+ return <div className="technicalmodule"><header className="technicalhead"><div><h1>Technické kontroly objektů</h1><p>Zápis podle předlohy technické kontroly. Tiskopis se stylotypem SBD Praha 8.</p>{showInspectionSwitch&&<div className="inspection-role-switch" role="group" aria-label="Typ kontroly"><button type="button" className={inspectionKind==="technical"?"active":""} aria-pressed={inspectionKind==="technical"} onClick={()=>onInspectionKindChange("technical")}>Technické kontroly</button><button type="button" className={inspectionKind==="referent"?"active":""} aria-pressed={inspectionKind==="referent"} onClick={()=>onInspectionKindChange("referent")}>Kontroly referenta</button></div>}</div><div className="inspectionactions"><span className="inspection-autosave-status" role="status">{autoSaveStatus}</span><button type="button" className="secondarybutton" onClick={clear} disabled={pdfBusy}>Nová kontrola</button><button type="button" className="primary" onClick={makePdf} disabled={pdfBusy}>{pdfBusy?"Připravuji PDF…":"Dokončit a vytvořit PDF"}</button></div></header><div className="technical-extra-actions"><button type="button" className="secondarybutton" onClick={save}>Uložit koncept</button><button type="button" className="secondarybutton" onClick={print}>Tisk</button></div>
 
  {notice&&<p role="status" className="technicalnotice">{notice}</p>}
  {backupStatus&&<p role="status" className="technicalnotice">{backupStatus}</p>}
