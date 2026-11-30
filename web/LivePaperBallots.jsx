@@ -8,9 +8,11 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
   const [choice, setChoice] = useState("");
   const [code, setCode] = useState("");
   const [camera, setCamera] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const dialog = useRef(null);
   const video = useRef(null);
   const input = useRef(null);
   const pending = useRef(false);
@@ -40,8 +42,8 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
   };
 
   useEffect(() => {
-    if (choice && !camera) input.current?.focus();
-  }, [choice, camera]);
+    if (choice) input.current?.focus();
+  }, [choice]);
 
   useEffect(() => {
     if (!camera) return;
@@ -49,7 +51,9 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     let controls;
     let lastValue;
     let lastSeen = 0;
+    const scanner = dialog.current;
     const preview = video.current;
+    scanner.showModal();
     async function start() {
       try {
         const { BrowserMultiFormatReader } = await import("@zxing/browser");
@@ -81,6 +85,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     void start();
     return () => {
       stopped = true;
+      scanner.close();
       controls?.stop();
       preview.srcObject?.getTracks().forEach(track => track.stop());
     };
@@ -141,12 +146,35 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
             placeholder="Načti čtečkou nebo zadej ručně" />
         </label>
         <button disabled={!choice || busy || !code.trim() || camera}>Zapsat kód</button>
-        <button type="button" disabled={!choice || (busy && !camera)} onClick={() => setCamera(value => !value)}>
-          {camera ? "Vypnout kameru" : "Skenovat kamerou"}
+        <button type="button" disabled={!choice || busy} onClick={() => {
+          setCameraReady(false);
+          setFeedback(null);
+          setCamera(true);
+        }}>
+          Skenovat kamerou
         </button>
       </form>
-      {camera && <video className="foxa-live-scan-preview" ref={video} autoPlay muted playsInline aria-label="Náhled kamery pro skenování lístků" />}
+      {camera && <dialog ref={dialog} className="foxa-live-scanner" aria-labelledby="foxa-live-scanner-title"
+        onCancel={event => { event.preventDefault(); setCamera(false); }}>
+        <div className="foxa-live-scanner-content">
+          <header className="foxa-live-scanner-header">
+            <div>
+              <h2 id="foxa-live-scanner-title">Čtečka hlasovacích lístků</h2>
+              <p>Schránka <strong>{choice}</strong> · {motion.title}</p>
+            </div>
+            <button type="button" autoFocus onClick={() => setCamera(false)}>Zavřít</button>
+          </header>
+          <div className="foxa-live-scanner-preview">
+            <video ref={video} autoPlay muted playsInline onPlaying={() => setCameraReady(true)}
+              aria-label="Náhled kamery pro skenování lístků" />
+            {cameraReady && <div className="foxa-live-scanner-frame" aria-hidden="true" />}
+          </div>
+          <p className="foxa-live-scanner-status" role={feedback?.kind === "error" && !busy ? "alert" : "status"}>
+            {busy ? "Zapisuji hlas…" : feedback?.text || (cameraReady ? "Namiř kameru na čárový nebo QR kód." : "Spouštím kameru…")}
+          </p>
+        </div>
+      </dialog>}
     </> : <p className="foxa-live-hint">Pro sčítání lístků nejdříve otevři hlasovací bod.</p>}
-    {feedback && <p role={feedback.kind === "error" ? "alert" : "status"} className={`foxa-live-${feedback.kind}`}>{feedback.text}</p>}
+    {feedback && !camera && <p role={feedback.kind === "error" ? "alert" : "status"} className={`foxa-live-${feedback.kind}`}>{feedback.text}</p>}
   </section>;
 }

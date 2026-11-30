@@ -33,11 +33,86 @@
 
 .foxa-live .foxa-live-board-share{display:flex;flex-direction:column;gap:10px;background:var(--lv-soft);border:1px solid var(--lv-border);border-radius:11px;padding:13px;margin:12px 0}.foxa-live .foxa-live-board-share input{font-family:ui-monospace,monospace;font-size:12px}.foxa-live .foxa-live-board-share .foxa-live-row{justify-content:flex-start;margin:0}
 
-.foxa-live-scan-preview {
+.foxa-live-scanner {
+  --lv-ink: #fff;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #111827;
+  color: #fff;
+  overscroll-behavior: contain;
+}
+
+.foxa-live-scanner-content {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.foxa-live-scanner-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.foxa-live-scanner-header h2,
+.foxa-live-scanner-header p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.foxa-live-scanner-header p {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.foxa-live-scanner-preview {
+  position: relative;
+  min-height: 0;
+  background: #000;
+}
+
+.foxa-live-scanner-preview video {
   display: block;
-  width: min(100%, 480px);
-  max-height: 45vh;
-  margin-top: 12px;
-  border-radius: 12px;
-  background: #111;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foxa-live-scanner-frame {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: min(78%, 480px);
+  height: min(45%, 240px);
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px #11182780;
+  pointer-events: none;
+}
+
+.foxa-live-scanner-status {
+  min-height: 1.5em;
+  margin: 0;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.foxa-live-scanner-status[role="alert"] {
+  color: #fecaca;
 }
