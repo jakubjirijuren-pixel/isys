@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "build:android": "vite build --base ./",
+    "capacitor:sync:after": "node scripts/prepare-android-camera.mjs",
     "android:sync": "npm run android:prepare && npx cap sync android",
     "android:prepare": "npm run build:android && node scripts/prepare-android.mjs",
     "android:studio:init": "npm run android:prepare && npx cap add android && npx cap open android",
