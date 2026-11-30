@@ -32,3 +32,12 @@
 .foxa-live .foxa-live-object-clear{background:transparent!important;border:1px solid var(--lv-border)!important;color:var(--lv-ink)!important;min-height:30px;width:30px;padding:0;font-size:18px}
 
 .foxa-live .foxa-live-board-share{display:flex;flex-direction:column;gap:10px;background:var(--lv-soft);border:1px solid var(--lv-border);border-radius:11px;padding:13px;margin:12px 0}.foxa-live .foxa-live-board-share input{font-family:ui-monospace,monospace;font-size:12px}.foxa-live .foxa-live-board-share .foxa-live-row{justify-content:flex-start;margin:0}
+
+.foxa-live-scan-preview {
+  display: block;
+  width: min(100%, 480px);
+  max-height: 45vh;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: #111;
+}
