@@ -177,6 +177,24 @@
 .userfieldspacing{margin-top:16px!important}
 .profiletheme{border-top:1px solid #dbe5ec;margin-top:18px;padding-top:16px}
 .profiletheme>strong{font-size:12px}
+.userdropdown .profiletheme > label { display: grid; gap: 8px; font-size: 12px; }
+.userdropdown .profiletheme > label > select {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #dbe5ec;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+[data-theme="dark"] .userdropdown .profiletheme > label > select {
+  border-color: #36546a;
+  background: #1a3043;
+  color-scheme: dark;
+}
 .profilethemebuttons{display:flex;gap:8px;margin-top:10px}
 .profilethemebuttons button{flex:1;border:1px solid #dbe5ec;background:transparent;color:inherit;padding:9px;border-radius:8px;cursor:pointer}
 .profilethemebuttons button.active{background:#176d98;color:white;border-color:#176d98}
