@@ -42,3 +42,8 @@
   min-height: 1.25em;
   text-align: start;
 }
+
+.inspection-complete-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
