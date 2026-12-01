@@ -63,6 +63,7 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
  const [month,setMonth]=useState(() => todayKey().slice(0,7));
  const [absence,setAbsence]=useState(emptyAbsence);
  const [calendar,setCalendar]=useState([]);
+ const [visibility,setVisibility]=useState({hidden:[],employees:[],can_manage:false});
  const [calendarError,setCalendarError]=useState("");
  const [calendarLoading,setCalendarLoading]=useState(true);
  const [calendarVersion,refreshCalendar]=useState(0);
@@ -78,10 +79,14 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
   let active=true;
   setCalendarLoading(true);
   setCalendarError("");
-  supabase.rpc("foxa_team_absence_month",{p_start:month+"-01",p_end:month+"-"+monthDays}).then(({data,error})=>{
+  Promise.all([
+   supabase.rpc("foxa_team_absence_month",{p_start:month+"-01",p_end:month+"-"+monthDays}),
+   supabase.rpc("foxa_vacation_calendar_visibility")
+  ]).then(([team,settings])=>{
    if(!active)return;
-   setCalendar(data||[]);
-   setCalendarError(error?.message||"");
+   setCalendar(team.data||[]);
+   if(settings.data)setVisibility(settings.data);
+   setCalendarError((team.error||settings.error)?.message||"");
    setCalendarLoading(false);
   });
   return ()=>{active=false};
@@ -126,6 +131,11 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
    perform(()=>supabase.rpc("foxa_cancel_absence",{p_id:id}));
   }
  };
+ const setEmployeeHidden=(id,hidden)=>perform(()=>supabase.rpc("foxa_set_vacation_calendar_hidden",{
+  p_user_id:id,p_hidden:hidden
+ }));
+ const hiddenEmployees=new Set(visibility.hidden);
+ const calendarEmployees=[...visibility.employees].sort((a,b)=>a.name.localeCompare(b.name,"cs"));
  const ownAbsences=calendar.filter(entry=>entry.own_absence_id)
   .sort((left,right)=>left.starts_on.localeCompare(right.starts_on));
  const submit=e=>{e.preventDefault();perform(async()=>{const r=await supabase.rpc("foxa_record_vacation",{p_start:start,p_end:end,p_note:note});if(!r.error){setStart("");setEnd("");setNote("")}return r})};
@@ -209,7 +219,19 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
    }}>Zkopírovat odkaz</button>
   </div>}
   {calendarLoading?<p role="status">Načítání kalendáře…</p>:calendarError?<p role="alert">{calendarError}</p>:
-   <VacationMonth month={month} monthDays={monthDays} entries={calendar}/>}
+   <VacationMonth month={month} monthDays={monthDays}
+    entries={calendar.filter(entry=>!hiddenEmployees.has(entry.employee_id))}/>}
+  {visibility.can_manage&&<details className="vacation-calendar-visibility">
+   <summary>Viditelnost zaměstnanců ({hiddenEmployees.size} skrytých)</summary>
+   <div className="vacation-calendar-visibility-list">
+    {calendarEmployees.map(employee=><label key={employee.id}>
+     <input type="checkbox" checked={!hiddenEmployees.has(employee.id)}
+      disabled={busy||calendarLoading||Boolean(calendarError)}
+      onChange={e=>setEmployeeHidden(employee.id,!e.target.checked)}/>
+     {employee.name}
+    </label>)}
+   </div>
+  </details>}
  </section>
  <div className="vacation-year"><label>Rok <select value={year} onChange={e=>setYear(Number(e.target.value))}>{[year-1,year,year+1].map(y=><option key={y} value={y}>{y}</option>)}</select></label></div>
  <div className="vacation-grid"><Balance title="Dovolená" total={entitlement} used={balanceDays}/><Balance title="Sick days" total={3} used={sickUsed}/></div>

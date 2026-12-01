@@ -130,3 +130,29 @@
   display: grid;
   gap: .75rem;
 }
+
+.vacation-calendar-visibility {
+  margin-top: 1rem;
+}
+
+.vacation-calendar-visibility summary {
+  cursor: pointer;
+}
+
+.vacation-calendar-visibility-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .5rem 1rem;
+  margin-top: .75rem;
+}
+
+.vacation-calendar-visibility-list label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.vacation-calendar-visibility-list input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
