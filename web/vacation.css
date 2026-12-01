@@ -45,3 +45,75 @@
 [data-theme="dark"] .vacation-dialog{background:#192c3d;color:#e7f0f8;border-color:#3a5369}
 [data-theme="dark"] .vacation-dialog textarea{background:#122333;color:#e7f0f8;border-color:#496277}
 @media(max-width:480px){.vacation-dialog{padding:19px;border-radius:15px}.vacation-dialog-actions button{flex:1}}
+
+.vacation-month-panel { min-width: 0; }
+.vacation-month-toolbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: end;
+ gap: 8px;
+ margin-bottom: 14px;
+}
+.vacation-month-toolbar .vacation-month-outlook { margin-inline-start: auto; }
+.vacation-month-scroll {
+ overflow: auto;
+ max-height: 65vh;
+ border: 1px solid var(--border, #9ca3af55);
+ border-radius: 10px;
+}
+.vacation-month-table {
+ width: 100%;
+ border-collapse: separate;
+ border-spacing: 0;
+ font-size: .85rem;
+ --vacation-month-surface: var(--card-bg, #fff);
+ --vacation-month-line: var(--border, #9ca3af55);
+ --vacation-month-weekend: color-mix(in srgb, currentColor 7%, var(--vacation-month-surface));
+}
+[data-theme="dark"] .vacation-month-table { --vacation-month-surface: #202b3a; }
+.vacation-month-table :is(th,td) {
+ min-width: 36px;
+ padding: 6px 4px;
+ border-inline-end: 1px solid var(--vacation-month-line);
+ border-block-end: 1px solid var(--vacation-month-line);
+ text-align: center;
+ background: var(--vacation-month-surface);
+}
+.vacation-month-table thead th { position: sticky; top: 0; z-index: 2; }
+.vacation-month-table th:first-child {
+ position: sticky;
+ inset-inline-start: 0;
+ z-index: 1;
+ width: 1%;
+ padding-inline: 10px;
+ text-align: start;
+ white-space: nowrap;
+}
+.vacation-month-table thead th:first-child { z-index: 3; }
+.vacation-month-table small { display: block; opacity: .8; }
+.vacation-month-table .vacation-month-weekend { background: var(--vacation-month-weekend); }
+.vacation-month-table .vacation-month-today {
+ background: color-mix(in srgb, #4a93f5 20%, var(--vacation-month-surface));
+}
+.vacation-month-mark {
+ display: inline-grid;
+ place-items: center;
+ min-width: 1.65rem;
+ min-height: 1.45rem;
+ border-radius: 4px;
+ background: #d7edff;
+ color: #134a78;
+ font-weight: 700;
+}
+.vacation-month-mark abbr { text-decoration: none; }
+.vacation-month-legend { margin: 10px 0 0; }
+@media (max-width: 600px) {
+ .vacation-month-panel { padding: 12px; }
+ .vacation-month-table th:first-child {
+  min-width: 96px;
+  max-width: 128px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+ }
+ .vacation-month-toolbar .vacation-month-outlook { margin-inline-start: 0; }
+}

@@ -1,12 +1,46 @@
 import FieldWizardForm from "./FieldWizardForm.jsx";
 import React,{useEffect,useState} from "react";
 import "./vacation.css";
+const calendarMonthFormat = new Intl.DateTimeFormat("cs-CZ", {month:"long",year:"numeric",timeZone:"UTC"});
+const calendarDayFormat = new Intl.DateTimeFormat("cs-CZ", {weekday:"short",timeZone:"UTC"});
+const dateKey = date => date.toISOString().slice(0,10);
+const todayKey = () => new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Prague"});
+
+function VacationMonth({month, monthDays, entries}) {
+ const today = todayKey();
+ const days = Array.from({length:monthDays}, (_, index)=>{
+  const date = new Date(month+"-"+String(index+1).padStart(2,"0")+"T00:00:00Z");
+  return {key:dateKey(date), number:index+1, weekday:calendarDayFormat.format(date), weekend:[0,6].includes(date.getUTCDay())};
+ });
+ const byEmployee = new Map();
+ for(const entry of entries){
+  if(!byEmployee.has(entry.employee_id)) byEmployee.set(entry.employee_id,{name:entry.employee_name,periods:[]});
+  if(entry.starts_on) byEmployee.get(entry.employee_id).periods.push(entry);
+ }
+ const employees = [...byEmployee.entries()].sort(([,left],[,right])=>left.name.localeCompare(right.name,"cs"));
+ const dayClass = day => [day.weekend?"vacation-month-weekend":"",day.key===today?"vacation-month-today":""].filter(Boolean).join(" ");
+ return <>
+  <div className="vacation-month-scroll" tabIndex={0} role="region" aria-label="Měsíční rozpis dovolených">
+   <table className="vacation-month-table" aria-label={calendarMonthFormat.format(new Date(month+"-01T00:00:00Z"))}>
+    <thead><tr><th scope="col">Zaměstnanec</th>{days.map(day=><th key={day.key} scope="col" className={dayClass(day)}>
+     <time dateTime={day.key} aria-current={day.key===today?"date":undefined}><small>{day.weekday}</small>{day.number}</time>
+    </th>)}</tr></thead>
+    <tbody>{employees.length ? employees.map(([id,{name,periods}])=><tr key={id}><th scope="row">{name}</th>{days.map(day=>{
+     const hasVacation = periods.some(entry=>entry.starts_on<=day.key&&entry.ends_on>=day.key);
+     return <td key={day.key} className={dayClass(day)}>{hasVacation&&<span className="vacation-month-mark"><abbr title="Dovolená">D</abbr></span>}</td>;
+    })}</tr>) : <tr><td colSpan={monthDays+1}>Pro tento měsíc nejsou k dispozici žádné záznamy.</td></tr>}</tbody>
+   </table>
+  </div>
+  {entries.some(entry=>entry.starts_on)&&<p className="vacation-month-legend"><span className="vacation-month-mark">D</span> Dovolená</p>}
+ </>;
+}
+
 export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}){
  const [requests,setRequests]=useState([]),[settings,setSettings]=useState([]),[users,setUsers]=useState([]); const [sick,setSick]=useState([]),[balanceDays,setBalanceDays]=useState(0),[sickDate,setSickDate]=useState(""),[year,setYear]=useState(new Date().getFullYear());
  const [start,setStart]=useState(""),[end,setEnd]=useState(""),[note,setNote]=useState("");
  const [error,setError]=useState(""),[message,setMessage]=useState(""),[busy,setBusy]=useState(false);
  const [config,setConfig]=useState({user:"",manager:"",days:"20"});
- const [month,setMonth]=useState(() => new Date().toLocaleDateString("sv-SE").slice(0,7));
+ const [month,setMonth]=useState(() => todayKey().slice(0,7));
  const [calendar,setCalendar]=useState([]);
  const [calendarError,setCalendarError]=useState("");
  const [calendarLoading,setCalendarLoading]=useState(true);
@@ -14,11 +48,16 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
  const [outlookUrl,setOutlookUrl]=useState("");
  const [linkBusy,setLinkBusy]=useState(false);
  const monthDays = new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
+ const changeMonth=direction=>setMonth(current=>{
+  const date=new Date(current+"-01T00:00:00Z");
+  date.setUTCMonth(date.getUTCMonth()+direction);
+  return dateKey(date).slice(0,7);
+ });
  useEffect(()=>{
   let active=true;
   setCalendarLoading(true);
   setCalendarError("");
-  supabase.rpc("foxa_vacation_calendar",{p_start:month+"-01",p_end:month+"-"+monthDays}).then(({data,error})=>{
+  supabase.rpc("foxa_vacation_month",{p_start:month+"-01",p_end:month+"-"+monthDays}).then(({data,error})=>{
    if(!active)return;
    setCalendar(data||[]);
    setCalendarError(error?.message||"");
@@ -110,18 +149,14 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
   <h2>{title}</h2><div className="vacation-balance-body"><div className="vacation-donut" role="img" aria-label={title+": "+used+" vyčerpáno z "+total} style={{background:total>0?`conic-gradient(var(--vacation-used,#377bd6) 0 ${Math.min(100,used/total*100)}%,var(--vacation-free,#dce7f3) ${Math.min(100,used/total*100)}% 100%)`:"var(--vacation-free,#dce7f3)"}}><div><strong>{Math.max(0,total-used).toLocaleString("cs-CZ")}</strong><small>zbývá</small></div></div><div className="vacation-stats"><p>Nárok <strong>{total.toLocaleString("cs-CZ")} dnů</strong></p><p>Evidováno <strong>{used.toLocaleString("cs-CZ")} dnů</strong></p><p>Zbývá <strong>{Math.max(0,total-used).toLocaleString("cs-CZ")} dnů</strong></p></div></div>
  </section>;
  return <div className="vacation"><div className="pageheading"><div><h1>Dovolené</h1><p>Evidence dovolených a týmový kalendář.</p></div><button className="secondarybutton" onClick={()=>{load();refreshCalendar(v=>v+1)}}>Obnovit</button></div>
- <div className="vacation-year"><label>Rok <select value={year} onChange={e=>setYear(Number(e.target.value))}>{[year-1,year,year+1].map(y=><option key={y} value={y}>{y}</option>)}</select></label></div>
- <div className="vacation-grid"><Balance title="Dovolená" total={entitlement} used={balanceDays}/><Balance title="Sick days" total={3} used={sickUsed}/></div>
- {error&&<div className="error" role="alert">{error}</div>}{message&&<div className="notice" role="status">{message}</div>}
- <div className="vacation-grid"><section className="vacation-panel"><h2>Zapsat dovolenou</h2><p>Roční nárok: <strong>{mySettings?.annual_days??"nenastaven"} dnů</strong></p><FieldWizardForm onSubmit={submit} steps={["Termín dovolené","Poznámka","Zápis dovolené"]}><label>Od<input required type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Do<input required type="date" min={start||undefined} value={end} onChange={e=>setEnd(e.target.value)}/></label><label>Poznámka<textarea maxLength={2000} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label><button className="primary" disabled={busy}>Zapsat dovolenou</button></FieldWizardForm><small>Počet dnů se počítá podle Po–Pá bez českých státních svátků. Individuální rozvrhy zatím nejsou zohledněny.</small></section>
- <section className="vacation-panel"><h2>Sick days – 3 dny ročně</h2><FieldWizardForm onSubmit={recordSick} steps={["Datum čerpání","Kontrola","Potvrzení"]}><label>Datum čerpání<input type="date" required value={sickDate} onChange={e=>setSickDate(e.target.value)}/></label><button className="primary" disabled={busy||sickUsed>=3||!sickDate||!sickDate.startsWith(String(year))}>Zaznamenat sick day</button></FieldWizardForm><small>Sick day se eviduje jako nepřítomnost, nikoliv odpracované hodiny. Neplatí pro víkendy a státní svátky.</small><div className="vacation-list">{sick.filter(x=>x.user_id===userId&&x.day.startsWith(String(year))&&x.status==="used").map(x=><article key={x.id} className="vacation-item"><span>{x.day} · Sick day</span><button className="secondarybutton" disabled={busy} onClick={()=>cancelSick(x)}>Zrušit</button></article>)}</div></section>
- {isAdmin&&<section className="vacation-panel"><h2>Nastavení zaměstnance</h2><FieldWizardForm onSubmit={save} steps={["Zaměstnanec","Nastavení","Potvrzení"]}><label>Zaměstnanec<select required value={config.user} onChange={e=>{const id=e.target.value,s=settings.find(x=>x.user_id===id);setConfig({user:id,manager:s?.manager_id||"",days:String(s?.annual_days??20)})}}><option value="">Vyber zaměstnance</option>{users.map(u=><option key={u.id} value={u.id}>{u.display_name||u.email}</option>)}</select></label><label>Roční nárok (dny)<input type="number" min="0" max="366" step="0.5" required value={config.days} onChange={e=>setConfig({...config,days:e.target.value})}/></label><button className="primary" disabled={busy||!config.user}>Uložit nastavení</button></FieldWizardForm></section>}
- </div>
- <section className="vacation-panel">
+ <section className="vacation-panel vacation-month-panel">
   <h2>Kalendář dovolených</h2>
-  <div className="vacation-year">
-   <label>Měsíc <input type="month" value={month} onChange={e=>{if(e.target.value)setMonth(e.target.value)}}/></label>
-   <button type="button" className="secondarybutton" onClick={getOutlookLink} disabled={linkBusy}>Odběr v Outlooku</button>
+  <div className="vacation-month-toolbar">
+   <button type="button" className="secondarybutton" aria-label="Předchozí měsíc" onClick={()=>changeMonth(-1)}>‹</button>
+   <label>Měsíc <input type="month" value={month} onChange={e=>{if(/^\d{4}-\d{2}$/.test(e.target.value))setMonth(e.target.value)}}/></label>
+   <button type="button" className="secondarybutton" aria-label="Další měsíc" onClick={()=>changeMonth(1)}>›</button>
+   <button type="button" className="secondarybutton" onClick={()=>setMonth(todayKey().slice(0,7))}>Tento měsíc</button>
+   <button type="button" className="secondarybutton vacation-month-outlook" onClick={getOutlookLink} disabled={linkBusy}>Odběr v Outlooku</button>
   </div>
   {outlookUrl&&<div>
    <p>V Outlooku zvolte <strong>Přidat kalendář → Přihlásit se k odběru z webu</strong> a vložte tento odkaz.</p>
@@ -132,11 +167,16 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
     catch{setError("Odkaz označte a zkopírujte ručně.")}
    }}>Zkopírovat odkaz</button>
   </div>}
-  {calendarLoading?<p>Načítání kalendáře…</p>:calendarError?<p role="alert">{calendarError}</p>:!calendar.length?<p>V tomto měsíci nejsou evidované dovolené.</p>:
-   <div className="vacation-list">{calendar.map(entry=><article key={entry.id} className="vacation-item">
-    <strong>{entry.employee_name}</strong><span>{dateLabel(entry.starts_on)} – {dateLabel(entry.ends_on)}</span>
-   </article>)}</div>}
+  {calendarLoading?<p role="status">Načítání kalendáře…</p>:calendarError?<p role="alert">{calendarError}</p>:
+   <VacationMonth month={month} monthDays={monthDays} entries={calendar}/>}
  </section>
+ <div className="vacation-year"><label>Rok <select value={year} onChange={e=>setYear(Number(e.target.value))}>{[year-1,year,year+1].map(y=><option key={y} value={y}>{y}</option>)}</select></label></div>
+ <div className="vacation-grid"><Balance title="Dovolená" total={entitlement} used={balanceDays}/><Balance title="Sick days" total={3} used={sickUsed}/></div>
+ {error&&<div className="error" role="alert">{error}</div>}{message&&<div className="notice" role="status">{message}</div>}
+ <div className="vacation-grid"><section className="vacation-panel"><h2>Zapsat dovolenou</h2><p>Roční nárok: <strong>{mySettings?.annual_days??"nenastaven"} dnů</strong></p><FieldWizardForm onSubmit={submit} steps={["Termín dovolené","Poznámka","Zápis dovolené"]}><label>Od<input required type="date" value={start} onChange={e=>setStart(e.target.value)}/></label><label>Do<input required type="date" min={start||undefined} value={end} onChange={e=>setEnd(e.target.value)}/></label><label>Poznámka<textarea maxLength={2000} rows={3} value={note} onChange={e=>setNote(e.target.value)}/></label><button className="primary" disabled={busy}>Zapsat dovolenou</button></FieldWizardForm><small>Počet dnů se počítá podle Po–Pá bez českých státních svátků. Individuální rozvrhy zatím nejsou zohledněny.</small></section>
+ <section className="vacation-panel"><h2>Sick days – 3 dny ročně</h2><FieldWizardForm onSubmit={recordSick} steps={["Datum čerpání","Kontrola","Potvrzení"]}><label>Datum čerpání<input type="date" required value={sickDate} onChange={e=>setSickDate(e.target.value)}/></label><button className="primary" disabled={busy||sickUsed>=3||!sickDate||!sickDate.startsWith(String(year))}>Zaznamenat sick day</button></FieldWizardForm><small>Sick day se eviduje jako nepřítomnost, nikoliv odpracované hodiny. Neplatí pro víkendy a státní svátky.</small><div className="vacation-list">{sick.filter(x=>x.user_id===userId&&x.day.startsWith(String(year))&&x.status==="used").map(x=><article key={x.id} className="vacation-item"><span>{x.day} · Sick day</span><button className="secondarybutton" disabled={busy} onClick={()=>cancelSick(x)}>Zrušit</button></article>)}</div></section>
+ {isAdmin&&<section className="vacation-panel"><h2>Nastavení zaměstnance</h2><FieldWizardForm onSubmit={save} steps={["Zaměstnanec","Nastavení","Potvrzení"]}><label>Zaměstnanec<select required value={config.user} onChange={e=>{const id=e.target.value,s=settings.find(x=>x.user_id===id);setConfig({user:id,manager:s?.manager_id||"",days:String(s?.annual_days??20)})}}><option value="">Vyber zaměstnance</option>{users.map(u=><option key={u.id} value={u.id}>{u.display_name||u.email}</option>)}</select></label><label>Roční nárok (dny)<input type="number" min="0" max="366" step="0.5" required value={config.days} onChange={e=>setConfig({...config,days:e.target.value})}/></label><button className="primary" disabled={busy||!config.user}>Uložit nastavení</button></FieldWizardForm></section>}
+ </div>
  <section className="vacation-panel"><h2>Moje dovolené</h2>
  {!requests.length?<p>Pro tento rok nemáte záznam dovolené.</p>:<div className="vacation-list">{requests.map(r=><article key={r.id} className="vacation-item">
   <div><strong>{dateLabel(r.starts_on)} – {dateLabel(r.ends_on)}</strong><span>{r.days} pracovních dnů</span>{r.note&&<p>{r.note}</p>}</div>
