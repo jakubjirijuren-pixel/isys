@@ -1,36 +1,41 @@
 const maxUuid = (1n << 128n) - 1n;
-const shortCodePattern = /^F\d{12}$/i;
+const generatedCodePattern = /^(?:\d{6}|F\d{12})$/i;
 
-function uuidBarcode(voterId) {
-  return "FXP" + BigInt("0x" + voterId.replaceAll("-", "")).toString().padStart(39, "0");
-}
-
-function shortBallotCode(voterId) {
+function voterCodes(voterId) {
   const number = BigInt("0x" + voterId.replaceAll("-", ""));
-  return "F" + (number % 1_000_000_000_000n).toString().padStart(12, "0");
+  return [
+    (number % 1_000_000n).toString().padStart(6, "0"),
+    "F" + (number % 1_000_000_000_000n).toString().padStart(12, "0"),
+    "FXP" + number.toString().padStart(39, "0"),
+  ];
 }
 
 export function paperBallotCodes(voters) {
   const byCode = new Map();
   const reserved = new Set();
   for (const voter of voters) {
-    const code = shortBallotCode(voter.id);
-    byCode.set(code, byCode.has(code) ? null : voter.id);
+    for (const code of voterCodes(voter.id).slice(0, 2)) {
+      byCode.set(code, byCode.has(code) ? null : voter.id);
+    }
     const existing = String(voter.paper_code || voter.unit || "").trim();
-    if (shortCodePattern.test(existing)) reserved.add(existing.toUpperCase());
+    if (generatedCodePattern.test(existing)) reserved.add(existing.toUpperCase());
   }
 
   return {
     print(voterId) {
-      const code = shortBallotCode(voterId);
-      return byCode.get(code) === voterId && !reserved.has(code) ? code : uuidBarcode(voterId);
+      const [shortCode, previousCode, uuidCode] = voterCodes(voterId);
+      return [shortCode, previousCode].find(code =>
+        byCode.get(code) === voterId && !reserved.has(code)
+      ) ?? uuidCode;
     },
     scan(value) {
       const code = value.trim();
       const key = code.toUpperCase();
-      if (shortCodePattern.test(code) && byCode.has(key)) {
+      if (generatedCodePattern.test(code) && byCode.has(key)) {
         const voterId = byCode.get(key);
-        if (!voterId || reserved.has(key)) throw new Error("Krátký kód nelze v této schůzi jednoznačně přiřadit. Zkontroluj lístek.");
+        if (!voterId || reserved.has(key)) {
+          throw new Error("Krátký kód nelze v této schůzi jednoznačně přiřadit. Zkontroluj lístek.");
+        }
         return `FOXA-PAPER:${voterId}`;
       }
       return normalizePaperBallotCode(code);

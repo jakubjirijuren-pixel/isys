@@ -42,7 +42,7 @@ function drawTicket(pdf, slot, label, barcode) {
   pdf.text(pdf.splitTextToSize(label, ticketWidth - 8)[0], x + ticketWidth / 2, y + 4, { align: "center" });
 
   // The centered bars leave unprinted quiet zones on both sides of the symbol.
-  const moduleWidth = Math.min(0.48, (ticketWidth - 14) / barcode.modules.length);
+  const moduleWidth = Math.min(0.65, (ticketWidth - 14) / barcode.modules.length);
   const start = x + (ticketWidth - barcode.modules.length * moduleWidth) / 2;
   pdf.setFillColor(0);
   for (const run of barcode.modules.matchAll(/1+/g)) {
