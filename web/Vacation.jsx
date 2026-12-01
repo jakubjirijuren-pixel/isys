@@ -7,12 +7,12 @@ const dateKey = date => date.toISOString().slice(0,10);
 const todayKey = () => new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Prague"});
 
 const absenceTypes = {
- vacation: {code:"D", label:"Dovolená", color:"#dbeafe", ink:"#1e3a8a"},
- sick_day: {code:"SD", label:"Sick day", color:"#fef3c7", ink:"#78350f"},
- illness: {code:"N", label:"Nemoc", color:"#fee2e2", ink:"#7f1d1d"},
- home_office: {code:"HO", label:"Home office", color:"#dcfce7", ink:"#14532d"},
- free_friday: {code:"VP", label:"Volný pátek", color:"#ede9fe", ink:"#4c1d95"},
- holiday: {code:"S", label:"Svátek", color:"#e2e8f0", ink:"#334155"},
+ vacation: {code:"D", label:"Dovolená", color:"#1d4ed8", ink:"#ffffff"},
+ sick_day: {code:"SD", label:"Sick day", color:"#fbbf24", ink:"#422006"},
+ illness: {code:"N", label:"Nemoc", color:"#b91c1c", ink:"#ffffff"},
+ home_office: {code:"HO", label:"Home office", color:"#047857", ink:"#ffffff"},
+ free_friday: {code:"VP", label:"Volný pátek", color:"#6d28d9", ink:"#ffffff"},
+ holiday: {code:"S", label:"Svátek", color:"#475569", ink:"#ffffff"},
 };
 const additionalTypes = ["illness", "home_office"];
 const emptyAbsence = {kind:"illness", start:"", end:""};
