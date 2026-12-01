@@ -14,7 +14,7 @@ const absenceTypes = {
  free_friday: {code:"VP", label:"Volný pátek", color:"#ede9fe", ink:"#4c1d95"},
  holiday: {code:"S", label:"Svátek", color:"#e2e8f0", ink:"#334155"},
 };
-const additionalTypes = ["illness", "home_office", "free_friday"];
+const additionalTypes = ["illness", "home_office"];
 const emptyAbsence = {kind:"illness", start:"", end:""};
 
 function AbsenceMark({kind}) {
@@ -112,7 +112,7 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
   e.preventDefault();
   perform(async()=>{
    const result=await supabase.rpc("foxa_record_absence",{
-    p_kind:absence.kind,p_start:absence.start,p_end:absence.kind==="free_friday"?absence.start:absence.end||absence.start
+    p_kind:absence.kind,p_start:absence.start,p_end:absence.end||absence.start
    });
    if(!result.error){
     setMonth(absence.start.slice(0,7));
@@ -222,10 +222,10 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
    <label>Typ záznamu<select value={absence.kind} onChange={e=>setAbsence({...absence,kind:e.target.value,end:""})}>
     {additionalTypes.map(kind=><option key={kind} value={kind}>{absenceTypes[kind].label}</option>)}
    </select></label>
-   <label>{absence.kind==="free_friday"?"Datum pátku":"Od"}<input type="date" required value={absence.start}
+   <label>Od<input type="date" required value={absence.start}
     onChange={e=>setAbsence({...absence,start:e.target.value,end:absence.end>=e.target.value?absence.end:""})}/></label>
-   {absence.kind!=="free_friday"&&<label>Do (volitelné)<input type="date" min={absence.start||undefined} value={absence.end}
-    onChange={e=>setAbsence({...absence,end:e.target.value})}/></label>}
+   <label>Do (volitelné)<input type="date" min={absence.start||undefined} value={absence.end}
+    onChange={e=>setAbsence({...absence,end:e.target.value})}/></label>
    <button className="primary" disabled={busy}>Uložit záznam</button>
   </form>
   <h3>Moje další záznamy ve vybraném měsíci</h3>
