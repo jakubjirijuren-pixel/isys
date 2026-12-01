@@ -1,6 +1,6 @@
 import JsBarcode from "jsbarcode";
 import { jsPDF } from "jspdf";
-import { ballotBarcode } from "./paperBallotCode.js";
+import { paperBallotCodes } from "./paperBallotCode.js";
 
 const columns = 2;
 const slotsPerSheet = 24;
@@ -11,8 +11,7 @@ const sheetTop = 24;
 
 const ascii = value => String(value ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "");
 
-function ticketBarcode(record) {
-  const text = ballotBarcode(record.id);
+function ticketBarcode(text) {
   const target = {};
   JsBarcode(target, text, { format: "CODE128" });
   return { text, modules: target.encodings.map(encoding => encoding.data).join("") };
@@ -43,17 +42,18 @@ function drawTicket(pdf, slot, label, barcode) {
   pdf.text(pdf.splitTextToSize(label, ticketWidth - 8)[0], x + ticketWidth / 2, y + 4, { align: "center" });
 
   // The centered bars leave unprinted quiet zones on both sides of the symbol.
-  const moduleWidth = 0.27;
+  const moduleWidth = Math.min(0.48, (ticketWidth - 14) / barcode.modules.length);
   const start = x + (ticketWidth - barcode.modules.length * moduleWidth) / 2;
   pdf.setFillColor(0);
   for (const run of barcode.modules.matchAll(/1+/g)) {
     pdf.rect(start + run.index * moduleWidth, y + 5.5, run[0].length * moduleWidth, 11, "F");
   }
-  pdf.setFontSize(6);
+  pdf.setFontSize(8);
   pdf.text(barcode.text, x + ticketWidth / 2, y + 19.5, { align: "center" });
 }
 
 export function createPaperBallotSheets(meeting, voters) {
+  const codes = paperBallotCodes(voters);
   const groups = new Map();
   for (const voter of voters) {
     const unit = String(voter.unit ?? "").trim();
@@ -78,7 +78,7 @@ export function createPaperBallotSheets(meeting, voters) {
       let slot = 0;
       for (const [index, record] of batch.entries()) {
         const copies = Math.floor(slotsPerSheet / batch.length) + Number(index < slotsPerSheet % batch.length);
-        const barcode = ticketBarcode(record);
+        const barcode = ticketBarcode(codes.print(record.id));
         const label = ascii(records.length > 1 ? `${title} | ${record.owner_name}` : title);
         for (let copy = 0; copy < copies; copy++) drawTicket(pdf, slot++, label, barcode);
       }

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
-import { normalizePaperBallotCode } from "./paperBallotCode.js";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { paperBallotCodes } from "./paperBallotCode.js";
 
 const choices = ["PRO", "PROTI", "ZDRŽEL SE"];
 
@@ -35,6 +35,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
   const input = useRef(null);
   const pending = useRef(false);
   const scan = useRef(null);
+  const codes = useMemo(() => paperBallotCodes(voters), [voters]);
 
   scan.current = async value => {
     if (!value.trim() || !choice || !motion || pending.current) return;
@@ -42,7 +43,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     pending.current = true;
     setBusy(true);
     try {
-      const result = await submit({ p_motion: motion.id, p_code: normalizePaperBallotCode(value), p_choice: choice });
+      const result = await submit({ p_motion: motion.id, p_code: codes.scan(value), p_choice: choice });
       const messages = {
         recorded: `Jednotka ${result.unit}: zapsáno ${result.choice}.`,
         duplicate: `Jednotka ${result.unit}: hlas ${result.choice} už je započítán.`,
@@ -152,7 +153,7 @@ export default function LivePaperBallots({ meeting, motion, voters, submit, refr
     <h2>Papírové hlasovací lístky</h2>
     <p className="foxa-live-hint">Vytiskni archy A4 s čárovými kódy před schůzí. Kód jednotky platí pro všechny hlasované body této schůze. Při sčítání vyber aktuální bod a schránku. Stávající kódy můžeš dál přiřadit v prezenční listině.</p>
     <button type="button" disabled={printing || !voters.length} onClick={printTickets}>
-      {printing ? "Připravuji lístky…" : "Stáhnout archy A4 s čárovými kódy"}
+      {printing ? "Připravuji lístky…" : "Stáhnout hlasovací lístky (A4)"}
     </button>
     {motion ? <>
       <p><strong>Hlasovaný bod</strong> {motion.title}</p>
