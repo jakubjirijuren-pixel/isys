@@ -32,9 +32,7 @@ export default function Vacation({supabase,calendarFeedUrl,userId,isAdmin=false}
   try{
    const {data,error}=await supabase.rpc("foxa_vacation_calendar_link");
    if(error||!data)throw error||new Error("Odkaz se nepodařilo vytvořit.");
-   const url=new URL(calendarFeedUrl);
-   url.searchParams.set("token",data);
-   setOutlookUrl(url.toString());
+   setOutlookUrl(new URL(data+".ics",calendarFeedUrl+"/").toString());
   }catch(e){setError(e.message)}finally{setLinkBusy(false)}
  };
  const dateLabel=value=>new Date(value+"T12:00:00").toLocaleDateString("cs-CZ");
