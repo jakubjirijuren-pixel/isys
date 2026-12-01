@@ -117,3 +117,16 @@
  }
  .vacation-month-toolbar .vacation-month-outlook { margin-inline-start: 0; }
 }
+
+.vacation-month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vacation-absence-form {
+  display: grid;
+  gap: .75rem;
+}
