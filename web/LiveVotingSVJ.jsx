@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import {jsPDF} from "jspdf";
 import {parseOwners} from "./VotingSVJ.jsx";
 import "./LiveVotingSVJ.css";
+import {formatVotingAudit} from "./liveVotingAudit.js";
 import LivePaperBallots from "./LivePaperBallots.jsx";
 const sourceLabels={paper:"Lístek",mobile:"Mobil",operator:"Ruční zápis"};
 const ballotSource=source=>sourceLabels[source]||source;
@@ -12,6 +13,22 @@ const fmt=n=>Number(n||0).toLocaleString("cs-CZ",{maximumFractionDigits:3});
 const pct=(n,d)=>d?fmt(n/d*100)+" %":"—";
 export default function LiveVotingSVJ({supabase,buildings=[],theme="light",paperMode=false,onSwitchMode}){
  const [boardLink,setBoardLink]=useState(""),[objectPickerOpen,setObjectPickerOpen]=useState(false),[voterSearch,setVoterSearch]=useState(""),[attendanceFilter,setAttendanceFilter]=useState("all"),[sessions,setSessions]=useState([]),[meetingId,setMeetingId]=useState(""),[detail,setDetail]=useState(null),[owners,setOwners]=useState([]),[building,setBuilding]=useState(""),[title,setTitle]=useState("Shromáždění SVJ"),[date,setDate]=useState(new Date().toISOString().slice(0,10)),[denominator,setDenominator]=useState(0),[query,setQuery]=useState(""),[motionTitle,setMotionTitle]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[invite,setInvite]=useState(null),[auditOpen,setAuditOpen]=useState(false);
+ const [auditActors,setAuditActors]=useState(()=>new Map());
+ const auditActorIds=[...new Set((detail?.audit||[]).map(entry=>entry.actor_id).filter(Boolean))].sort().join(",");
+ useEffect(()=>{
+  let active=true;
+  if(auditActorIds){
+   supabase.from("profiles").select("id,display_name,full_name").in("id",auditActorIds.split(","))
+    .then(({data})=>{
+     if(active)setAuditActors(new Map((data||[]).map(profile=>[
+      profile.id,profile.display_name?.trim()||profile.full_name?.trim(),
+     ])));
+    });
+  }
+  return()=>{active=false};
+ },[supabase,auditActorIds]);
+ const auditVoters=new Map((detail?.voters||[]).map(voter=>[voter.id,voter]));
+ const auditMotions=new Map((detail?.motions||[]).map(motion=>[motion.id,motion]));
  const selectedMeeting=useRef("");
  const requestNumber=useRef(0);
  const call=async(action,payload={},id=meetingId)=>{const {data,error:e}=await supabase.rpc("foxa_live_manage",{p_action:action,p_meeting:id||null,p_payload:payload});if(e)throw Error(e.message);return data};
@@ -121,7 +138,29 @@ ballots.columns.forEach(c=>c.width=24);const a=w.addWorksheet("Audit");a.addRow(
  {detail.meeting.state!=="closed"&&<button disabled={busy||!!active} onClick={()=>{if(window.confirm("Opravdu definitivně uzavřít schůzi?"))action("close_meeting")}}>Uzavřít schůzi</button>}
  <p className="foxa-live-hint">Usnášeníschopnost a schválení usnesení vyhodnoť podle stanov. Uzavřená hlasování nelze znovu otevřít.</p></section>
  <section className="foxa-live-panel"><div className="foxa-live-section-title"><span className="foxa-live-step">03</span><div><h2>Prezenční listina a hlasování</h2><p>Registrace účastníků, plné moci a jednotlivé hlasovací přístupy.</p></div></div><p className="foxa-live-hint">Přítomnost označ až po ověření osoby nebo plné moci. Mobilní odkaz je individuální pro každý hlasovací záznam.</p><div className="foxa-live-filters"><label>Vyhledat vlastníka nebo jednotku<input type="search" placeholder="Jméno, číslo bytu, zástupce…" value={voterSearch} onChange={e=>setVoterSearch(e.target.value)}/></label><label>Docházka<select value={attendanceFilter} onChange={e=>setAttendanceFilter(e.target.value)}><option value="all">Všichni</option><option value="present">Přítomní</option><option value="absent">Nepřítomní</option></select></label><span>{filteredVoters.length} záznamů</span></div><div className="foxa-live-scroll"><table><thead><tr><th>Jednotka</th><th>Vlastník</th><th>Podíl</th><th>Přítomen</th><th>Plná moc / zástupce</th>{paperMode?<th>Kód lístku</th>:<th>Mobil</th>}<th>{active?"Hlas: "+active.title:"Ruční hlas"}</th></tr></thead><tbody>{filteredVoters.map(v=>{const existing=active&&detail.ballots.find(x=>x.motion_id===active.id&&x.voter_id===v.id);return <tr key={v.id}><td>{v.unit}</td><td>{v.owner_name}</td><td>{fmt(v.share)}</td><td><input type="checkbox" disabled={busy||detail.meeting.state==="closed"} checked={v.present} onChange={e=>action("attendance",{voter:v.id,present:e.target.checked,proxy:v.proxy_name||""})}/></td><td><input aria-label={"Zástupce "+v.owner_name} disabled={busy||detail.meeting.state==="closed"} defaultValue={v.proxy_name||""} key={v.id+String(v.proxy_name)} onBlur={e=>{if(e.target.value!==(v.proxy_name||""))action("attendance",{voter:v.id,present:v.present,proxy:e.target.value})}} placeholder="Jméno zástupce"/></td>{paperMode?<td><button type="button" disabled={busy||detail.meeting.state==="closed"} onClick={()=>assignPaperCode(v)}>{v.paper_code||"Přiřadit kód"}</button></td>:<td><button disabled={busy||detail.meeting.state==="closed"} onClick={()=>issue(v)}>QR / odkaz</button></td>}<td>{active&&v.present?<select value={existing?.choice||""} disabled={busy} onChange={e=>{if(e.target.value)action("operator_vote",{voter:v.id,choice:e.target.value})}}><option value="">Nehlasoval</option><option>PRO</option><option>PROTI</option><option>ZDRŽEL SE</option></select>:existing?.choice||"—"}</td></tr>})}</tbody></table></div></section>
- <section className="foxa-live-panel"><div className="foxa-live-section-title"><span className="foxa-live-step">04</span><div><h2>Auditní historie</h2><p>Záznamy změn a odevzdaných hlasů.</p></div></div><button className="foxa-live-btn-secondary" onClick={()=>setAuditOpen(x=>!x)}>{auditOpen?"Skrýt":"Zobrazit"} auditní historii ({detail.audit.length})</button>{auditOpen&&<div className="foxa-live-scroll"><table><thead><tr><th>Čas</th><th>Akce</th><th>Uživatel</th><th>Detail</th></tr></thead><tbody>{detail.audit.map(a=><tr key={a.id}><td>{new Date(a.at).toLocaleString("cs-CZ")}</td><td>{a.action}</td><td>{a.actor_id||"Mobilní token"}</td><td>{JSON.stringify(a.details)}</td></tr>)}</tbody></table></div>}</section></>}
+ <section className="foxa-live-panel">
+  <h2>Auditní historie</h2>
+  <button type="button" className="foxa-live-btn-secondary" aria-expanded={auditOpen}
+   onClick={()=>setAuditOpen(open=>!open)}>
+   {auditOpen?"Skrýt":"Zobrazit"} auditní historii ({detail.audit.length})
+  </button>
+  {auditOpen&&(detail.audit.length?<div className="foxa-live-scroll foxa-live-audit">
+   <table><thead><tr><th>Čas</th><th>Akce</th><th>Provedl</th><th>Detail</th></tr></thead>
+    <tbody>{detail.audit.map(entry=>{
+     const row=formatVotingAudit(entry,auditVoters,auditMotions,auditActors);
+     return <tr key={entry.id}>
+      <td><time dateTime={entry.at}>{row.time}</time></td>
+      <td><strong title={entry.action}>{row.action}</strong></td>
+      <td title={entry.actor_id||undefined}>{row.actor}</td>
+      <td>{row.voter&&<strong>{row.voter}</strong>}
+       {row.description.map((line,index)=><div key={index}>{line}</div>)}
+       {!row.voter&&!row.description.length&&"—"}
+      </td>
+     </tr>;
+    })}</tbody>
+   </table>
+  </div>:<p>Auditní historie je zatím prázdná.</p>)}
+ </section></>}
  {invite&&!paperMode&&<div className="foxa-live-overlay" role="dialog" aria-modal="true" aria-label="Individuální hlasovací přístup"><div className="foxa-live-dialog"><h2>Hlasovací přístup: {invite.name}</h2><p>Jednotka {invite.unit}. Před předáním ověř totožnost oprávněné osoby.</p><img src={invite.qr} alt="QR kód pro hlasování"/><input readOnly value={invite.url} onFocus={e=>e.target.select()}/><div className="foxa-live-row"><button onClick={()=>navigator.clipboard.writeText(invite.url)}>Kopírovat odkaz</button><button onClick={()=>setInvite(null)}>Zavřít</button></div><p className="foxa-live-hint">Kdokoli s odkazem může hlasovat za tento záznam. Odkaz neposílej neoprávněným osobám; novým vygenerováním se předchozí zneplatní.</p></div></div>}
  </main>;
 }

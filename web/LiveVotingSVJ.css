@@ -116,3 +116,15 @@
 .foxa-live-scanner-status[role="alert"] {
   color: #fecaca;
 }
+
+.foxa-live-audit {
+  margin-top: .75rem;
+}
+.foxa-live-audit td {
+  vertical-align: top;
+  line-height: 1.5;
+}
+.foxa-live-audit time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
