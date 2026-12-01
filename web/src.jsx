@@ -87,6 +87,7 @@ const meterReadingLabels = {
  contractor: "Dodavatelsky",
  domus: "Zapisovat do DOMUSu",
  libor: "Libor",
+ uploading: "Nahráváme",
 };
 const empty={meter_reading_mode:defaultMeterReadingMode,name:"",address:"",description:"",...Object.fromEntries(extraFields.map(([k])=>[k,""]))};
 const dashboardWidgetCatalog=[["buildings","Spravované objekty","Počet evidovaných objektů"],["flats","Bytové jednotky","Součet bytů ve všech objektech"],["nonresidential","Nebytové prostory","Celkový počet nebytových prostor"],["garages","Garáže","Součet evidovaných garáží"],["cities","Města / lokality","Počet různých lokalit"],["technicians","Technici","Počet přiřazených techniků"],["referents","Referenti","Počet přiřazených referentů"],["unassignedTech","Bez technika","Objekty bez přiřazeného technika"],["unassignedRef","Bez referenta","Objekty bez přiřazeného referenta"],["allManagedBuildings","Všechny spravované objekty","Celkový počet objektů v evidenci FOXA"],["referentBuildings","Objekty referenta","Počet objektů přiřazených referentovi"],["referentFlats","Byty referenta","Počet bytů v objektech referenta"],["referentNonresidential","Nebytové prostory referenta","Nebytové prostory objektů referenta"],["referentGarages","Garáže referenta","Garáže v objektech referenta"],["activeKeyLoans","Vypůjčené klíče","Aktuálně nevrácené výpůjčky"],["returnedKeyLoans","Vrácené klíče","Počet vrácených výpůjček"],["allKeyLoans","Všechny výpůjčky","Celkový počet evidovaných výpůjček"],["myWorkedHours","Moje odpracované hodiny","Odpracovaný čas v aktuálním měsíci"]];
