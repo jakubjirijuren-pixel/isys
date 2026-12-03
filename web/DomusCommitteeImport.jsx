@@ -36,43 +36,32 @@ export default function DomusCommitteeImport({supabase,buildings,onImported}){
     if(seen.has(key(item)))return;
     seen.add(key(item));planned.push(item);
    });
-   setPreview({filename:file.name,planned,skipped});
+   setPreview({filename:file.name,planned,skipped,buildingCount:new Set(planned.map(x=>x.building_id)).size});
   }catch(err){setError("Import Domus: "+err.message)}
  }
  async function confirm(){
   if(!preview||busy)return;
   setBusy(true);setError("");
   try{
-   const ids=[...new Set(preview.planned.map(x=>x.building_id))];
-   const existing=[];
-   for(let i=0;i<ids.length;i+=100){
-    const {data,error}=await supabase.from("foxa_building_committee_contacts").select("building_id,full_name,position").in("building_id",ids.slice(i,i+100));
-    if(error)throw error;
-    existing.push(...(data||[]));
-   }
-   const known=new Set(existing.map(key));
-   const additions=preview.planned.filter(x=>!known.has(key(x)));
-   let count=0;
-   for(let i=0;i<additions.length;i+=50){
-    const batch=additions.slice(i,i+50).map(({building_id,full_name,position,phone,email})=>({building_id,full_name,position,phone:phone||null,email:email||null}));
-    const {error}=await supabase.from("foxa_building_committee_contacts").insert(batch);
-    if(error)throw Error("Uloženo "+count+" kontaktů. Další dávka selhala: "+error.message);
-    count+=batch.length;
-   }
-   setNotice("Importováno "+count+" nových kontaktů; "+(preview.planned.length-count)+" existujících přeskočeno. Žádné kontakty nebyly přepsány.");
+   const contacts=preview.planned.map(({building_id,full_name,position,phone,email})=>({
+    building_id,full_name,position,phone:phone||null,email:email||null
+   }));
+   const {data:count,error}=await supabase.rpc("foxa_replace_committee_contacts",{p_contacts:contacts});
+   if(error)throw error;
+   setNotice("Uloženo "+count+" kontaktů. Seznam kontaktů byl nahrazen u "+preview.buildingCount+" objektů.");
    setPreview(null);onImported?.();
   }catch(err){setError(err.message)}
   finally{setBusy(false)}
  }
  return <div>
-  <label className="secondarybutton filebutton">↑ Kontakty z Domusu<input type="file" accept=".xlsx,.xls" onChange={readFile}/></label>
+  <label className="secondarybutton filebutton">↑ Kontakty z Domusu<input type="file" accept=".xlsx,.xls" disabled={busy} onChange={readFile}/></label>
   {error&&<p className="error" role="alert">{error}</p>}
   {notice&&<p className="notice" role="status">{notice}</p>}
   {preview&&<div className="importpanel"><h3>Import domovních funkcionářů – {preview.filename}</h3>
-   <p>Připraveno {preview.planned.length} kontaktů, přeskočeno {preview.skipped.length} řádků. Stávající záznamy nebudou přepsány. Importují se i kontaktní údaje referentů pro export. Přiřazení referentů a techniků k objektům se nemění.</p>
+   <p>Připraveno {preview.planned.length} kontaktů, přeskočeno {preview.skipped.length} řádků. Import nahradí všechny dosavadní kontakty u {preview.buildingCount} objektů s platnými kontakty v souboru. Zahrnuje také kontaktní údaje referentů pro export.</p>
    <p>{preview.planned.slice(0,8).map(x=>x.object_number+" – "+x.full_name+" ("+x.position+")").join("; ")}</p>
    {preview.skipped.length>0&&<details><summary>Přeskočené řádky</summary>{preview.skipped.map((x,i)=><p key={i}>Řádek {x.row}: {x.reason}</p>)}</details>}
-   <div className="actions"><button type="button" className="secondarybutton" onClick={()=>setPreview(null)}>Zrušit</button><button type="button" className="primary" disabled={busy||!preview.planned.length} onClick={confirm}>{busy?"Importuji…":"Potvrdit import kontaktů"}</button></div>
+   <div className="actions"><button type="button" className="secondarybutton" disabled={busy} onClick={()=>setPreview(null)}>Zrušit</button><button type="button" className="primary" disabled={busy||!preview.planned.length} onClick={confirm}>{busy?"Importuji…":"Nahradit kontakty"}</button></div>
   </div>}
  </div>
 }
