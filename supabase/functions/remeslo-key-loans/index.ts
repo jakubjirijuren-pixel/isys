@@ -5,7 +5,7 @@ const uuids = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const headers = {
   'access-control-allow-origin': 'https://remeslo.juren-solutions.eu',
   'access-control-allow-methods': 'POST,OPTIONS',
-  'access-control-allow-headers': 'authorization,content-type,x-remeslo-apikey',
+  'access-control-allow-headers': 'authorization,content-type,x-remeslo-apikey,x-remeslo-session',
   'cache-control': 'no-store',
 };
 const json = (body: object, status = 200) => Response.json(body, { status, headers });
@@ -13,7 +13,8 @@ const json = (body: object, status = 200) => Response.json(body, { status, heade
 Deno.serve(async request => {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
-  const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
+  const token = request.headers.get('x-remeslo-session') ||
+    request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
   const apiKey = request.headers.get('x-remeslo-apikey');
   if (!token || !apiKey) return json({ error: 'login_required' }, 401);
 
@@ -31,6 +32,10 @@ Deno.serve(async request => {
       global: { headers: { Authorization: 'Bearer ' + token } },
     });
     const { data: { user }, error: authError } = await remeslo.auth.getUser(token);
+    if (authError && ![400, 401, 403].includes(authError.status ?? 0)) {
+      console.warn('Řemeslo authentication unavailable', authError.name, authError.status);
+      return json({ error: 'authentication_unavailable' }, 502);
+    }
     if (authError || !user || user.is_anonymous) return json({ error: 'login_required' }, 401);
     const { data: membership, error: membershipError } = await remeslo.from('memberships')
       .select('role').eq('user_id', user.id).eq('organization_id', organizationId).maybeSingle();
