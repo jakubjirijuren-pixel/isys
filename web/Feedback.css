@@ -105,3 +105,88 @@
 [data-theme="dark"] .feedback-ticketing .ticket-priority.high{color:#ffcf83;background:#56402b}
 [data-theme="dark"] .feedback-ticketing .ticket-status.resolved,
 [data-theme="dark"] .feedback-ticketing .ticket-status.closed{color:#83e2b5;background:#1c493d}
+
+/* Feedback dialog — scoped styles, independent of global button rules. */
+.feedback-dialog{
+  --fb-accent: #3579b5; --fb-solid: #276aa9; --fb-active: #e4f0ff; --fb-active-text: #174b80;
+  --fb-surface: #fff; --fb-text: #17283e; --fb-muted: #52647a;
+  --fb-border: #dce3eb; --fb-field: #fff; --fb-soft: #f4f6f9;
+  box-sizing:border-box; width:min(570px,calc(100vw - 32px)); max-width:100%;
+  max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;
+  padding:28px; border:1px solid var(--fb-border); border-radius:22px;
+  background:var(--fb-surface); color:var(--fb-text); box-shadow:0 24px 80px #10213935;
+  font:inherit; font-size:14px; line-height:1.55; overscroll-behavior:contain;
+}
+.feedback-dialog *, .feedback-dialog *::before,.feedback-dialog *::after{box-sizing:border-box}
+.feedback-dialog .feedback-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 20px}
+.feedback-dialog .feedback-top h2{margin:0;color:var(--fb-text);font-size:clamp(20px,4vw,25px);font-weight:750;line-height:1.25;letter-spacing:-.025em}
+.feedback-dialog .feedback-top button{
+ display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;padding:0;
+ background:var(--fb-soft);color:var(--fb-muted);border:1px solid var(--fb-border);
+ border-radius:12px;font:inherit;font-size:20px;line-height:1;cursor:pointer;box-shadow:none;
+ transition:background .15s,color .15s;
+}
+.feedback-dialog .feedback-top button:hover{color:var(--fb-text);background:var(--fb-border)}
+.feedback-dialog .feedback-user-tabs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 20px;
+ border:1px solid var(--fb-border);border-radius:14px;background:var(--fb-soft);
+}
+.feedback-dialog .feedback-user-tabs button{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:44px;
+ padding:10px 8px;border:1px solid transparent;border-radius:10px;background:transparent;
+ color:var(--fb-muted);font:inherit;font-weight:650;font-size:14px;line-height:1.2;
+ text-align:center;cursor:pointer;box-shadow:none;transition:background .15s,color .15s;
+}
+.feedback-dialog .feedback-user-tabs button:hover{color:var(--fb-text);background:var(--fb-surface)}
+.feedback-dialog .feedback-user-tabs button[aria-pressed="true"]{
+ background:var(--fb-active);color:var(--fb-active-text);border-color:var(--fb-border);
+ box-shadow:0 2px 6px #15233d0f;
+}
+.feedback-dialog .feedback-user-tabs svg{flex-shrink:0}
+.feedback-dialog form{display:grid;gap:15px;margin:0}
+.feedback-dialog form>p:first-child{
+ margin:0;padding:13px 15px;border:1px solid var(--fb-border);border-radius:12px;
+ background:var(--fb-soft);color:var(--fb-muted);font-size:13px;line-height:1.6;
+}
+.feedback-dialog form label{display:grid;gap:6px;margin:0;font:inherit;font-weight:650}
+.feedback-dialog form input,.feedback-dialog form select,.feedback-dialog form textarea{
+ display:block;width:100%;margin:0;min-width:0;min-height:44px;padding:11px 13px;
+ border:1px solid var(--fb-border);border-radius:10px;background:var(--fb-field);color:var(--fb-text);
+ font:inherit;font-weight:500;line-height:1.4;box-shadow:none;
+}
+.feedback-dialog form textarea{min-height:112px;resize:vertical}
+.feedback-dialog form input::placeholder,.feedback-dialog form textarea::placeholder{color:var(--fb-muted);opacity:.85}
+.feedback-dialog form input[type=file]{padding:7px;min-height:45px;font-size:13px}
+.feedback-dialog form input[type=file]::file-selector-button{
+ border:0;border-radius:7px;background:var(--fb-soft);color:var(--fb-text);
+ padding:8px 11px;margin-right:10px;font:inherit;font-weight:650;cursor:pointer;
+}
+.feedback-dialog button:focus-visible,.feedback-dialog input:focus-visible,.feedback-dialog select:focus-visible,.feedback-dialog textarea:focus-visible{
+ outline:2px solid var(--fb-accent);outline-offset:3px;
+}
+.feedback-dialog button:disabled{opacity:.55;cursor:not-allowed}
+.feedback-dialog form button.primary{
+ display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:12px 19px;
+ border:1px solid transparent;border-radius:11px;background:var(--fb-solid);color:#fff;
+ font:inherit;font-weight:750;cursor:pointer;box-shadow:0 4px 12px #15233d14;
+}
+.feedback-dialog form button.primary:hover:not(:disabled){filter:brightness(.96)}
+.feedback-dialog form>button.primary{justify-self:end}
+.feedback-dialog .feedback-error{color:#b42318;background:#fff2f0;border:1px solid #fbd3cf;border-radius:10px;padding:10px 12px}
+.feedback-dialog .feedback-my-ticket{background:var(--fb-soft);color:var(--fb-text);border:1px solid var(--fb-border);border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.feedback-dialog .feedback-my-ticket small{color:var(--fb-muted)}
+@media(max-width:550px){
+ .feedback-dialog{width:min(100%,calc(100vw - 24px));padding:20px;border-radius:18px;max-height:calc(100dvh - 24px)}
+ .feedback-dialog .feedback-top{margin-bottom:16px}
+ .feedback-dialog .feedback-user-tabs{margin-bottom:16px}
+ .feedback-dialog .feedback-user-tabs button{font-size:13px;gap:5px;padding:9px 5px}
+ .feedback-dialog form{gap:13px}
+ .feedback-dialog form>button.primary{width:100%;justify-self:stretch}
+}
+@media(prefers-reduced-motion:reduce){.feedback-dialog button{transition:none}}
+
+.feedback-overlay{background:#14243985;backdrop-filter:blur(3px)}
+.feedback-dialog .feedback-actions{margin-top:0}
+.feedback-dialog .feedback-my-tickets{max-height:none;overflow:visible}
+[data-theme="dark"] .feedback-dialog{--fb-surface:#172b3e;--fb-text:#eaf2fc;--fb-muted:#b8cadd;--fb-border:#415971;--fb-field:#1c354b;--fb-soft:#20374c;--fb-active:#305a80;--fb-active-text:#f2f8ff;--fb-accent:#83c1ff;--fb-solid:#3479bb;color-scheme:dark}
+@media(max-width:550px){.feedback-dialog .feedback-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:9px}.feedback-dialog .feedback-actions button{min-width:0;white-space:normal}.feedback-overlay{padding:10px}}
